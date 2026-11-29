@@ -7,6 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       TICKETS_DB_OWNER_PASSWORD: ${TICKETS_DB_OWNER_PASSWORD:?}
       TICKETS_DB_PASSWORD: ${TICKETS_DB_PASSWORD:?}
+      API_DB_OWNER_PASSWORD: ${API_DB_OWNER_PASSWORD:?}
       API_DB_PASSWORD: ${API_DB_PASSWORD:?}
     volumes:
       - pgdata:/var/lib/postgresql
@@ -59,6 +60,58 @@ services:
           'node',
           '-e',
           "fetch('http://127.0.0.1:4001/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  api-migrate:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    image: nexo-assist/api:local
+    command: ['node', 'dist/migrate.js']
+    environment:
+      DATABASE_URL: postgres://nexo_api_owner:${API_DB_OWNER_PASSWORD:?}@postgres:5432/nexo_api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+  api:
+    image: nexo-assist/api:local
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4000
+      DATABASE_URL: postgres://nexo_api_app:${API_DB_PASSWORD:?}@postgres:5432/nexo_api
+      TICKET_SERVICE_URL: http://ticket-service:4001
+      TICKET_SERVICE_API_TOKEN: ${TICKET_SERVICE_API_TOKEN:?}
+      WEB_ORIGIN: ${WEB_ORIGIN:?}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-12}
+      TRUST_PROXY: 'false'
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      api-migrate:
+        condition: service_completed_successfully
+      ticket-service:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:4000:4000'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4000/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
         ]
       interval: 10s
       timeout: 3s

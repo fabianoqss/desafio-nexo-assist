@@ -11,11 +11,21 @@ import { createDrizzleUnitOfWork } from './adapters/persistence/drizzle-unit-of-
 import { createDrizzleUserRepository } from './adapters/persistence/drizzle-user-repository.ts';
 import { createInMemoryRateLimiter } from './adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from './adapters/ticket-client/http-ticket-gateway.ts';
+import { createTicketServiceReadiness } from './adapters/ticket-client/ticket-service-readiness.ts';
 import { loadEnv } from './config/env.ts';
 
 const env = loadEnv(process.env);
 const logger = createLogger(env.LOG_LEVEL);
-const { db, pool, checkReadiness } = createDatabase(env.DATABASE_URL);
+const { db, pool, checkReadiness: checkDatabaseReadiness } = createDatabase(env.DATABASE_URL);
+const checkTicketServiceReadiness = createTicketServiceReadiness({
+  baseUrl: env.TICKET_SERVICE_URL,
+});
+
+async function checkReadiness(): Promise<boolean> {
+  const results = await Promise.all([checkDatabaseReadiness(), checkTicketServiceReadiness()]);
+  return results.every(Boolean);
+}
+
 pool.on('error', (error) => {
   logger.error(describeError(error), 'Falha em uma conexão ociosa com o PostgreSQL');
 });
