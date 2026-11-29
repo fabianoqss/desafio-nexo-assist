@@ -8,6 +8,13 @@
       "when": 1795457013993,
       "tag": "0000_initial_api_store",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795978700739,
+      "tag": "0001_grant_session_delete",
+      "breakpoints": true
     }
   ]
 }

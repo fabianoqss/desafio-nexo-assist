@@ -10,6 +10,7 @@ export async function startPostgres(): Promise<{ url: string; stop(): Promise<vo
     const url = container.getConnectionUri();
     const { db, pool } = createDatabase(url);
     try {
+      await pool.query('CREATE ROLE nexo_api_app');
       await migrate(db, {
         migrationsFolder: resolve(import.meta.dirname, '../../src/adapters/persistence/migrations'),
       });
