@@ -11,17 +11,20 @@
   --color-muted: #5b6472;
   --color-surface: #ffffff;
   --color-subtle: #f6f7f9;
+  --color-canvas: #eef1f5;
   --color-line: #e6e8ec;
   --color-field: #1b24311f;
   --color-card-border: #1b243117;
   --color-success: #00bd6c;
   --color-success-soft: #00bd6c14;
   --color-success-text: #00804a;
+  --color-agent-surface: #e6effa;
   --color-analyst-surface: #e3f4ea;
   --color-warning: #f5a500;
   --color-warning-soft: #f5a50018;
   --color-warning-text: #946300;
   --color-danger: #ee343b;
+  --color-danger-soft: #ee343b12;
   --color-danger-text: #c4161d;
 
   --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;

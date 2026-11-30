@@ -1,6 +1,10 @@
 import type { ConversationResponse, HandoffSummary } from '@nexo/contracts';
 import { Clock, Hand, Headset, Lock } from 'lucide-react';
-import { formatShortTime, HANDOFF_REASON_LABELS, PRIORITY_LABELS } from '../chat-labels.ts';
+import {
+  formatShortTime,
+  HANDOFF_REASON_LABELS,
+  PRIORITY_LABELS,
+} from '../../../shared/chat/chat-labels.ts';
 
 interface HandoffBannerProps {
   status: ConversationResponse['status'];
