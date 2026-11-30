@@ -1,9 +1,11 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { LoginPage } from '../features/auth/pages/login-page.tsx';
+import { ChatPage } from '../features/chat/pages/chat-page.tsx';
 
 export const appRoutes: RouteObject[] = [
   { path: '/', element: <Navigate to="/login" replace /> },
   { path: '/login', element: <LoginPage /> },
+  { path: '/chat', element: <ChatPage /> },
 ];
 
 export function createAppRouter() {

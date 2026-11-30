@@ -3,3 +3,4 @@ coverage/
 dist/
 .superpowers/
 *.pdf
+docs/design/prototype/

@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      tailwind = { config: { corePlugins: { preflight: false } } };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk%3Awght%40400..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+
+    <style>
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body style="background-color: #FFFFFF">
+    <div
+      data-pencil-name="Chat — Novo chamado (desktop)"
+      class="box-border w-[1440px] h-[900px] flex flex-row gap-0 justify-start items-start bg-[#FFFFFF] overflow-hidden"
+    >
+      <div
+        data-pencil-name="Sidebar"
+        class="[box-sizing:content-box] w-[231.5px] shrink-0 h-[900px] flex flex-col gap-0 p-[20px_14px_14px_14px] justify-start items-start [border-width:0px_1px_0px_0px] [border-style:solid] [border-color:#E6E8EC] [margin:0px_-0.5px_0px_0px]"
+      >
+        <div
+          data-pencil-name="Logo"
+          class="box-border w-fit h-fit shrink-0 flex flex-row gap-[10px] p-[0px_8px] justify-start items-center"
+        >
+          <div
+            data-pencil-name="Nexo Mark"
+            class="box-border w-[20px] shrink-0 h-[20px] overflow-hidden relative"
+          >
+            <div
+              class="box-border w-[28px] h-[24.706px] absolute left-0 top-[1.647px] bg-[#ffffffb3] [z-index:0]"
+            ></div>
+            <svg
+              viewBox="0 0 24.388 20.639"
+              preserveAspectRatio="none"
+              xmlns="http://www.w3.org/2000/svg"
+              class="box-border w-[24.388px] h-[20.639px] absolute left-[1.806px] top-[3.682px] overflow-visible [z-index:1]"
+            >
+              <path
+                d="M21.763 .245l-3.374 1.687c-.623 .308-.973 .903-.973 1.631v6.293l-11.193-9.429c-.623-.469-1.372-.553-2.03-.245l-3.185 1.631c-.651 .322-1.008 .924-1.008 1.673v15.218c0 1.477 1.526 2.289 2.716 1.785l3.073-1.617c.693-.322 1.057-.952 1.057-1.722v-7.7l11.732 10.591c.602 .546 1.421 .679 2.086 .364l2.786-1.505c.602-.315 .938-.931 .938-1.68v-15.288c0-1.463-1.505-2.275-2.625-1.687z"
+                fill="#037af6"
+              />
+            </svg>
+          </div>
+          <div
+            data-pencil-name="Name"
+            class="text-[16px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-bold tracking-[-0.2px] text-left [white-space:nowrap]"
+          >
+            Nexo Assist
+          </div>
+        </div>
+        <div
+          data-pencil-name="Gap1"
+          class="box-border w-full h-[22px] shrink-0 flex flex-row gap-0 justify-start items-start"
+        ></div>
+        <div
+          data-pencil-name="Nav"
+          class="box-border w-full h-fit shrink-0 flex flex-col gap-[2px] justify-start items-start"
+        >
+          <div
+            data-pencil-name="Atendimento"
+            class="box-border w-full h-[36px] shrink-0 flex flex-row gap-[10px] p-[0px_10px] justify-start items-center bg-[#0285F712] rounded-[8px]"
+          >
+            <svg
+              data-pencil-name="Icon"
+              viewBox="0 0 16 16"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="message-square"
+              data-icon-set="lucide"
+              xmlns="http://www.w3.org/2000/svg"
+              class="box-border w-[16px] shrink-0 h-[16px] overflow-visible"
+            >
+              <path
+                d="M2.258 1.375q-.449 .098-.82 .387-.368 .285-.575 .703-.144 .32-.191 .672-.016 .191 0 5.726v4.77q.016 .781 .031 .863 .129 .383 .426 .609 .297 .223 .664 .223 .27 0 .527-.129 .114-.047 .254-.183 .145-.137 .754-.727 .848-.848 .945-.898l.094-.047 9.25-.016 .192-.047q.289-.082 .504-.207 .214-.129 .421-.336 .211-.211 .336-.425 .129-.215 .211-.504l.047-.192 .016-7.199q-.016-.93-.031-1.234-.016-.223-.047-.383-.16-.543-.578-.926-.415-.387-.961-.5-.125-.031-.926-.031h-4.817-4.769q-.832 .015-.957 .031zM13.441 2.687q.352 .047 .497 .368l.046 .113v8.32l-.031 .098q-.144 .285-.402 .383-.063 .015-4.688 .031l-4.605 .016-.18 .031q-.156 .051-.301 .113-.242 .098-.418 .242-.175 .141-.687 .668l-.672 .657 .016-10.559 .047-.113q.066-.145 .191-.246 .129-.106 .266-.129 .136-.024 5.464-.024 5.329 0 5.457 .031z"
+                fill="#0069c7"
+              />
+            </svg>
+            <div
+              data-pencil-name="Label"
+              class="text-[13.5px]/[normal] box-border text-[#0069C7] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Atendimento
+            </div>
+          </div>
+          <div
+            data-pencil-name="Meu perfil"
+            class="box-border w-full h-[36px] shrink-0 flex flex-row gap-[10px] p-[0px_10px] justify-start items-center rounded-[8px]"
+          >
+            <svg
+              data-pencil-name="Icon"
+              viewBox="0 0 16 16"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="user-round"
+              data-icon-set="lucide"
+              xmlns="http://www.w3.org/2000/svg"
+              class="box-border w-[16px] shrink-0 h-[16px] overflow-visible"
+            >
+              <path
+                d="M7.473 1.375q-1.344 .176-2.305 1.137-.594 .593-.898 1.363-.301 .766-.27 1.613 .031 .848 .406 1.602 .379 .75 1.051 1.324l.109 .098-.222 .113q-1.024 .512-1.809 1.375-.781 .863-1.168 1.938-.289 .781-.351 1.597-.047 .563 .047 .754 .144 .305 .48 .359 .336 .055 .578-.168 .125-.128 .164-.238 .043-.113 .059-.402 .015-.414 .07-.719 .059-.305 .188-.656 .429-1.25 1.476-2.098 1.051-.847 2.379-.992 .816-.094 1.621 .098 .809 .191 1.496 .64 .227 .145 .344 .25 .121 .102 .328 .293 .371 .367 .649 .785 .281 .414 .472 .918 .192 .504 .258 1 .016 .161 .031 .481 .016 .289 .055 .402 .043 .11 .168 .238 .242 .223 .578 .168 .336-.054 .481-.359 .031-.098 .039-.152 .007-.059 .007-.328 0-.899-.328-1.817-.328-.922-.922-1.672-.414-.543-.992-1.007-.574-.465-1.148-.719l-.16-.082 .109-.098q.816-.687 1.184-1.629 .418-1.09 .195-2.258-.227-1.121-1.035-1.961-.809-.839-1.926-1.109-.336-.082-.746-.105-.406-.024-.742 .023zM8.383 2.703q.738 .098 1.32 .594 .586 .496 .824 1.215 .145 .418 .137 .89-.008 .469-.168 .856-.258 .687-.824 1.144-.566 .453-1.289 .567-.559 .094-1.137-.082-.574-.176-.988-.543-.672-.59-.867-1.457-.032-.176-.039-.477-.008-.305 .023-.48 .129-.832 .688-1.426 .371-.383 .847-.609 .676-.301 1.473-.192z"
+                fill="#5b6472"
+              />
+            </svg>
+            <div
+              data-pencil-name="Label"
+              class="text-[13.5px]/[normal] box-border text-[#3D4656] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+            >
+              Meu perfil
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Spacer"
+          class="box-border w-full [flex:1_1_0] flex flex-row gap-0 justify-start items-start"
+        ></div>
+        <div
+          data-pencil-name="User"
+          class="[box-sizing:content-box] w-[204px] h-[51.5px] shrink-0 flex flex-row gap-[10px] p-[14px_8px_4px_8px] justify-start items-center [border-width:1px_0px_0px_0px] [border-style:solid] [border-color:#E6E8EC] [margin:-0.5px_0px_0px_0px]"
+        >
+          <div
+            data-pencil-name="Avatar"
+            class="box-border w-[34px] shrink-0 h-[34px] flex flex-row gap-0 justify-center items-center bg-[#0285F712] rounded-[999px]"
+          >
+            <div
+              data-pencil-name="Initials"
+              class="text-[12.5px]/[normal] box-border text-[#0069C7] font-['Schibsted_Grotesk',system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+            >
+              AS
+            </div>
+          </div>
+          <div
+            data-pencil-name="Text"
+            class="box-border [flex:1_1_0] h-fit flex flex-col gap-[1px] justify-start items-start"
+          >
+            <div
+              data-pencil-name="Name"
+              class="text-[13.5px]/[normal] box-border w-full text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold text-left"
+            >
+              Ana Souza
+            </div>
+            <div
+              data-pencil-name="Email"
+              class="text-[11.5px]/[normal] box-border w-full text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+            >
+              ana.souza@nexo.com.br
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Sair"
+          class="box-border w-full h-[34px] shrink-0 flex flex-row gap-[10px] p-[0px_10px] justify-start items-center rounded-[8px]"
+        >
+          <svg
+            data-pencil-name="Icon"
+            viewBox="0 0 16 16"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="log-out"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[16px] shrink-0 h-[16px] overflow-visible"
+          >
+            <path
+              d="M2.977 1.375q-.579 .098-1.004 .5-.422 .398-.582 .988-.032 .098-.032 .817l-.015 4.32 .015 4.32q0 .719 .032 .817 .16 .558 .535 .937 .379 .375 .937 .535 .082 .032 .352 .032l2.976 .015 .098-.047q.078-.05 .172-.144 .098-.098 .144-.184 .051-.09 .051-.281 0-.191-.047-.289-.113-.191-.32-.305l-.098-.062-2.64-.016q-.305 0-.395-.015-.086-.016-.164-.083h-.015q-.161-.109-.258-.3l-.047-.114v-9.632l.047-.114q.113-.238 .351-.351l.114-.047 3.007-.016 .098-.047q.078-.05 .172-.144 .098-.098 .144-.184 .051-.09 .051-.281 0-.191-.047-.289-.113-.191-.32-.305l-.098-.062h-1.535q-1.551 0-1.679 .031zM10.512 4.016q-.223 .062-.375 .265-.153 .199-.137 .422v.016q.016 .144 .063 .226 .066 .11 .304 .367l2.016 2.032h-6.574l-.098 .062q-.207 .114-.32 .305-.047 .098-.047 .289 0 .191 .047 .281 .05 .086 .144 .184 .098 .094 .176 .144l.098 .047h6.574l-1.137 1.137q-.75 .766-.949 .977-.199 .207-.234 .285-.125 .273-.016 .531 .113 .254 .367 .367 .258 .11 .531-.015 .078-.051 .383-.336 .305-.289 1.488-1.473 1.743-1.746 1.793-1.824 .032-.067 .04-.121 .007-.055 .007-.184 0-.129-.007-.184-.008-.054-.04-.121-.05-.078-1.793-1.824-1.152-1.168-1.472-1.461-.321-.297-.403-.336-.078-.043-.207-.058-.125-.016-.222 0z"
+              fill="#5b6472"
+            />
+          </svg>
+          <div
+            data-pencil-name="Label"
+            class="text-[13.5px]/[normal] box-border text-[#3D4656] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+          >
+            Sair
+          </div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Main"
+        class="box-border [flex:1_1_0] h-full flex flex-col gap-0 justify-start items-start"
+      >
+        <div
+          data-pencil-name="Top Bar"
+          class="[box-sizing:content-box] w-[1208px] h-[63.5px] shrink-0 flex flex-row gap-[16px] p-[0px_32px] justify-start items-center [border-width:0px_0px_1px_0px] [border-style:solid] [border-color:#E6E8EC] [margin:0px_0px_-0.5px_0px]"
+        >
+          <div
+            data-pencil-name="Breadcrumb"
+            class="box-border [flex:1_1_0] h-fit flex flex-row gap-[8px] justify-start items-center"
+          >
+            <div
+              data-pencil-name="Root"
+              class="text-[13.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+            >
+              Service desk de TI
+            </div>
+            <svg
+              data-pencil-name="Sep"
+              viewBox="0 0 14 14"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="chevron-right"
+              data-icon-set="lucide"
+              xmlns="http://www.w3.org/2000/svg"
+              class="box-border w-[14px] shrink-0 h-[14px] overflow-visible"
+            >
+              <path
+                d="M5.096 2.939q-.253 .086-.379 .308-.041 .086-.041 .253 0 .167 .041 .253 .044 .082 1.623 1.664l1.583 1.583-1.583 1.583q-1.579 1.582-1.623 1.668-.041 .082-.041 .235 0 .154 .034 .24 .038 .082 .133 .181 .099 .095 .181 .133 .086 .034 .24 .034 .154 0 .242-.048 .093-.051 1.904-1.862 1.815-1.815 1.863-1.904 .051-.093 .051-.26 0-.167-.044-.25-.041-.085-1.86-1.907l-1.442-1.428q-.335-.335-.461-.417-.099-.072-.199-.072h-.041q-.14 0-.181 .013z"
+                fill="#5b6472"
+              />
+            </svg>
+            <div
+              data-pencil-name="Here"
+              class="text-[13.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Atendimento
+            </div>
+          </div>
+          <div
+            data-pencil-name="Status"
+            class="box-border w-fit shrink-0 h-fit flex flex-row gap-[7px] p-[5px_10px] justify-start items-center bg-[#00BD6C14] rounded-[999px]"
+          >
+            <div
+              data-pencil-name="Dot"
+              class="box-border w-[7px] shrink-0 h-[7px] bg-[#00BD6C] rounded-[50%]"
+            ></div>
+            <div
+              data-pencil-name="Label"
+              class="text-[12.5px]/[normal] box-border text-[#00804A] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+            >
+              Assistente online
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="Columns"
+          class="box-border w-full [flex:1_1_0] flex flex-row gap-0 justify-start items-start"
+        >
+          <div
+            data-pencil-name="Chat"
+            class="box-border [flex:1_1_0] h-full flex flex-col gap-0 justify-start items-start"
+          >
+            <div
+              data-pencil-name="Messages"
+              class="box-border w-full [flex:1_1_0] flex flex-col gap-[20px] p-[28px_200px_4px_200px] justify-end items-start overflow-hidden"
+            >
+              <div
+                data-pencil-name="User Message"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-end items-start"
+              >
+                <div
+                  data-pencil-name="Bubble"
+                  class="box-border w-[520px] shrink-0 h-fit flex flex-row gap-0 p-[11px_16px] justify-start items-start bg-[#1B2431] rounded-[12px_12px_4px_12px]"
+                >
+                  <div
+                    data-pencil-name="Text"
+                    class="text-[14.5px]/[21px] box-border [flex:1_1_0] text-[#FFFFFF] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+                  >
+                    Meu notebook não conecta na VPN desde ontem. Aparece o erro 809.
+                  </div>
+                </div>
+              </div>
+              <div
+                data-pencil-name="Agent Message"
+                class="box-border w-full h-fit shrink-0 flex flex-col gap-[6px] justify-start items-start"
+              >
+                <div
+                  data-pencil-name="Status Line"
+                  class="box-border w-fit h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center"
+                >
+                  <div
+                    data-pencil-name="Who"
+                    class="text-[12.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+                  >
+                    Nexo Assist
+                  </div>
+                  <div
+                    data-pencil-name="consultou seus chamados"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[5px] justify-start items-center"
+                  >
+                    <svg
+                      data-pencil-name="Done"
+                      viewBox="0 0 12 12"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="check"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+                    >
+                      <path
+                        d="M9.841 2.531q-.062 .012-.111 .05-.047 .035-2.637 2.628l-2.593 2.578-1.104-1.104q-1.105-1.102-1.184-1.137-.076-.038-.191-.038-.114 0-.199 .032-.082 .029-.161 .097-.076 .064-.114 .146-.024 .062-.029 .097-.006 .035-.006 .12v.035q-.012 .097 .035 .17 .061 .094 .313 .346 .167 .181 .829 .841l1.284 1.271q.24 .229 .334 .29 .061 .047 .158 .035l.082 .012q.061 0 .12-.023 .073-.062 .275-.247 .205-.187 .686-.653l1.957-1.957q1.787-1.799 2.314-2.326 .528-.53 .554-.589 .035-.073 .035-.205 0-.085-.006-.12-.005-.035-.029-.097-.038-.07-.117-.14-.076-.074-.155-.103-.076-.032-.179-.032-.103 0-.161 .023z"
+                        fill="#5b6472"
+                      />
+                    </svg>
+                    <div
+                      data-pencil-name="Label"
+                      class="text-[12.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                    >
+                      consultou seus chamados
+                    </div>
+                  </div>
+                  <div
+                    data-pencil-name="buscou na central de ajuda"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[5px] justify-start items-center"
+                  >
+                    <svg
+                      data-pencil-name="Done"
+                      viewBox="0 0 12 12"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="check"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+                    >
+                      <path
+                        d="M9.841 2.531q-.062 .012-.111 .05-.047 .035-2.637 2.628l-2.593 2.578-1.104-1.104q-1.105-1.102-1.184-1.137-.076-.038-.191-.038-.114 0-.199 .032-.082 .029-.161 .097-.076 .064-.114 .146-.024 .062-.029 .097-.006 .035-.006 .12v.035q-.012 .097 .035 .17 .061 .094 .313 .346 .167 .181 .829 .841l1.284 1.271q.24 .229 .334 .29 .061 .047 .158 .035l.082 .012q.061 0 .12-.023 .073-.062 .275-.247 .205-.187 .686-.653l1.957-1.957q1.787-1.799 2.314-2.326 .528-.53 .554-.589 .035-.073 .035-.205 0-.085-.006-.12-.005-.035-.029-.097-.038-.07-.117-.14-.076-.074-.155-.103-.076-.032-.179-.032-.103 0-.161 .023z"
+                        fill="#5b6472"
+                      />
+                    </svg>
+                    <div
+                      data-pencil-name="Label"
+                      class="text-[12.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                    >
+                      buscou na central de ajuda
+                    </div>
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Bubble"
+                  class="box-border w-[600px] h-fit shrink-0 flex flex-col gap-[12px] p-[12px_16px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E6E8EC] [outline-offset:-0.5px] rounded-[4px_12px_12px_12px]"
+                >
+                  <div
+                    data-pencil-name="Text"
+                    class="text-[14.5px]/[22px] box-border w-full text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+                  >
+                    Não há chamado aberto sobre VPN, e o artigo do erro 809 vale só para Windows 10
+                    — o seu é Windows 11. Vou abrir um chamado.
+                  </div>
+                  <div
+                    data-pencil-name="Question"
+                    class="text-[14.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+                  >
+                    Quem está sendo afetado?
+                  </div>
+                  <div
+                    data-pencil-name="Options"
+                    class="box-border w-fit h-fit shrink-0 flex flex-row gap-[6px] justify-start items-start"
+                  >
+                    <div
+                      data-pencil-name="Só eu"
+                      class="box-border w-fit shrink-0 h-fit flex flex-row gap-[7px] p-[7px_12px] justify-start items-center bg-[#0285F712] [outline:1px_solid_#0285F7] [outline-offset:-0.5px] rounded-[8px]"
+                    >
+                      <div
+                        data-pencil-name="Label"
+                        class="text-[13.5px]/[normal] box-border text-[#0069C7] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                      >
+                        Só eu
+                      </div>
+                    </div>
+                    <div
+                      data-pencil-name="Minha equipe"
+                      class="box-border w-fit shrink-0 h-fit flex flex-row gap-[7px] p-[7px_12px] justify-start items-center bg-[#FFFFFF] [outline:1px_solid_#E6E8EC] [outline-offset:-0.5px] rounded-[8px]"
+                    >
+                      <div
+                        data-pencil-name="Label"
+                        class="text-[13.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                      >
+                        Minha equipe
+                      </div>
+                    </div>
+                    <div
+                      data-pencil-name="Toda a empresa"
+                      class="box-border w-fit shrink-0 h-fit flex flex-row gap-[7px] p-[7px_12px] justify-start items-center bg-[#FFFFFF] [outline:1px_solid_#E6E8EC] [outline-offset:-0.5px] rounded-[8px]"
+                    >
+                      <div
+                        data-pencil-name="Label"
+                        class="text-[13.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                      >
+                        Toda a empresa
+                      </div>
+                    </div>
+                    <div
+                      data-pencil-name="Não sei"
+                      class="box-border w-fit shrink-0 h-fit flex flex-row gap-[7px] p-[7px_12px] justify-start items-center bg-[#FFFFFF] [outline:1px_solid_#E6E8EC] [outline-offset:-0.5px] rounded-[8px]"
+                    >
+                      <div
+                        data-pencil-name="Label"
+                        class="text-[13.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                      >
+                        Não sei
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                data-pencil-name="User Message"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-end items-start"
+              >
+                <div
+                  data-pencil-name="Bubble"
+                  class="box-border w-[520px] shrink-0 h-fit flex flex-row gap-0 p-[11px_16px] justify-start items-start bg-[#1B2431] rounded-[12px_12px_4px_12px]"
+                >
+                  <div
+                    data-pencil-name="Text"
+                    class="text-[14.5px]/[21px] box-border [flex:1_1_0] text-[#FFFFFF] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+                  >
+                    Só eu. Tenho reunião com um cliente às 14h e preciso da VPN funcionando.
+                  </div>
+                </div>
+              </div>
+              <div
+                data-pencil-name="Agent Message"
+                class="box-border w-full h-fit shrink-0 flex flex-col gap-[6px] justify-start items-start"
+              >
+                <div
+                  data-pencil-name="Status Line"
+                  class="box-border w-fit h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center"
+                >
+                  <div
+                    data-pencil-name="Who"
+                    class="text-[12.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+                  >
+                    Nexo Assist
+                  </div>
+                  <div
+                    data-pencil-name="classificou a prioridade"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[5px] justify-start items-center"
+                  >
+                    <svg
+                      data-pencil-name="Done"
+                      viewBox="0 0 12 12"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="check"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+                    >
+                      <path
+                        d="M9.841 2.531q-.062 .012-.111 .05-.047 .035-2.637 2.628l-2.593 2.578-1.104-1.104q-1.105-1.102-1.184-1.137-.076-.038-.191-.038-.114 0-.199 .032-.082 .029-.161 .097-.076 .064-.114 .146-.024 .062-.029 .097-.006 .035-.006 .12v.035q-.012 .097 .035 .17 .061 .094 .313 .346 .167 .181 .829 .841l1.284 1.271q.24 .229 .334 .29 .061 .047 .158 .035l.082 .012q.061 0 .12-.023 .073-.062 .275-.247 .205-.187 .686-.653l1.957-1.957q1.787-1.799 2.314-2.326 .528-.53 .554-.589 .035-.073 .035-.205 0-.085-.006-.12-.005-.035-.029-.097-.038-.07-.117-.14-.076-.074-.155-.103-.076-.032-.179-.032-.103 0-.161 .023z"
+                        fill="#5b6472"
+                      />
+                    </svg>
+                    <div
+                      data-pencil-name="Label"
+                      class="text-[12.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                    >
+                      classificou a prioridade
+                    </div>
+                  </div>
+                  <div
+                    data-pencil-name="consultou o SLA"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[5px] justify-start items-center"
+                  >
+                    <svg
+                      data-pencil-name="Done"
+                      viewBox="0 0 12 12"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="check"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+                    >
+                      <path
+                        d="M9.841 2.531q-.062 .012-.111 .05-.047 .035-2.637 2.628l-2.593 2.578-1.104-1.104q-1.105-1.102-1.184-1.137-.076-.038-.191-.038-.114 0-.199 .032-.082 .029-.161 .097-.076 .064-.114 .146-.024 .062-.029 .097-.006 .035-.006 .12v.035q-.012 .097 .035 .17 .061 .094 .313 .346 .167 .181 .829 .841l1.284 1.271q.24 .229 .334 .29 .061 .047 .158 .035l.082 .012q.061 0 .12-.023 .073-.062 .275-.247 .205-.187 .686-.653l1.957-1.957q1.787-1.799 2.314-2.326 .528-.53 .554-.589 .035-.073 .035-.205 0-.085-.006-.12-.005-.035-.029-.097-.038-.07-.117-.14-.076-.074-.155-.103-.076-.032-.179-.032-.103 0-.161 .023z"
+                        fill="#5b6472"
+                      />
+                    </svg>
+                    <div
+                      data-pencil-name="Label"
+                      class="text-[12.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                    >
+                      consultou o SLA
+                    </div>
+                  </div>
+                  <div
+                    data-pencil-name="montou o rascunho"
+                    class="box-border w-fit shrink-0 h-fit flex flex-row gap-[5px] justify-start items-center"
+                  >
+                    <svg
+                      data-pencil-name="Done"
+                      viewBox="0 0 12 12"
+                      preserveAspectRatio="xMidYMid meet"
+                      data-icon-name="check"
+                      data-icon-set="lucide"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="box-border w-[12px] shrink-0 h-[12px] overflow-visible"
+                    >
+                      <path
+                        d="M9.841 2.531q-.062 .012-.111 .05-.047 .035-2.637 2.628l-2.593 2.578-1.104-1.104q-1.105-1.102-1.184-1.137-.076-.038-.191-.038-.114 0-.199 .032-.082 .029-.161 .097-.076 .064-.114 .146-.024 .062-.029 .097-.006 .035-.006 .12v.035q-.012 .097 .035 .17 .061 .094 .313 .346 .167 .181 .829 .841l1.284 1.271q.24 .229 .334 .29 .061 .047 .158 .035l.082 .012q.061 0 .12-.023 .073-.062 .275-.247 .205-.187 .686-.653l1.957-1.957q1.787-1.799 2.314-2.326 .528-.53 .554-.589 .035-.073 .035-.205 0-.085-.006-.12-.005-.035-.029-.097-.038-.07-.117-.14-.076-.074-.155-.103-.076-.032-.179-.032-.103 0-.161 .023z"
+                        fill="#5b6472"
+                      />
+                    </svg>
+                    <div
+                      data-pencil-name="Label"
+                      class="text-[12.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                    >
+                      montou o rascunho
+                    </div>
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Bubble"
+                  class="box-border w-[600px] h-fit shrink-0 flex flex-col gap-[12px] p-[12px_16px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E6E8EC] [outline-offset:-0.5px] rounded-[4px_12px_12px_12px]"
+                >
+                  <div
+                    data-pencil-name="Text"
+                    class="text-[14.5px]/[22px] box-border w-full text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+                  >
+                    Coloquei prioridade alta por causa da reunião — a resposta chega antes das 14h.
+                    Confira antes de eu criar:
+                  </div>
+                </div>
+                <div
+                  data-pencil-name="Confirmation Card"
+                  class="box-border w-full h-fit shrink-0 [box-shadow:0px_1px_2px_#1B24310D,_0px_6px_18px_#1B24310A] flex flex-col gap-0 justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#1B243117] [outline-offset:-0.5px] rounded-[16px] overflow-hidden"
+                >
+                  <div
+                    data-pencil-name="Body"
+                    class="box-border w-full h-fit shrink-0 flex flex-col gap-[6px] p-[16px_18px_14px_18px] justify-start items-start"
+                  >
+                    <div
+                      data-pencil-name="Eyebrow"
+                      class="box-border w-full h-fit shrink-0 flex flex-row gap-[8px] p-[0px_0px_2px_0px] justify-start items-center"
+                    >
+                      <div
+                        data-pencil-name="Kind"
+                        class="text-[12.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                      >
+                        Novo chamado
+                      </div>
+                      <div
+                        data-pencil-name="Sep"
+                        class="box-border w-[3px] shrink-0 h-[3px] bg-[#E6E8EC] rounded-[50%]"
+                      ></div>
+                      <div
+                        data-pencil-name="Draft"
+                        class="text-[12.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                      >
+                        Rascunho D-381
+                      </div>
+                      <div
+                        data-pencil-name="Spacer"
+                        class="box-border [flex:1_1_0] h-[1px] flex flex-row gap-0 justify-start items-start"
+                      ></div>
+                      <div
+                        data-pencil-name="State"
+                        class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-center"
+                      >
+                        <div
+                          data-pencil-name="Dot"
+                          class="box-border w-[6px] shrink-0 h-[6px] bg-[#F5A500] rounded-[50%]"
+                        ></div>
+                        <div
+                          data-pencil-name="Label"
+                          class="text-[12.5px]/[normal] box-border text-[#946300] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                        >
+                          Aguardando confirmação
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      data-pencil-name="Title"
+                      class="text-[18px]/[23px] box-border w-full text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold tracking-[-0.2px] text-left"
+                    >
+                      VPN não conecta no notebook — erro 809
+                    </div>
+                    <div
+                      data-pencil-name="Description"
+                      class="text-[13.5px]/[20px] box-border w-full text-[#3D4656] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+                    >
+                      Desde 20/10 o notebook (Windows 11) não conecta na VPN e mostra o erro 809.
+                      Precisa dela para a reunião das 14h.
+                    </div>
+                  </div>
+                  <div
+                    data-pencil-name="Fields"
+                    class="box-border w-full h-fit shrink-0 flex flex-col gap-0 p-[0px_18px_16px_18px] justify-start items-start"
+                  >
+                    <div
+                      data-pencil-name="Grid"
+                      class="[box-sizing:content-box] w-[772px] h-[48.5px] shrink-0 flex flex-row gap-[24px] p-[12px_0px_0px_0px] justify-start items-start [border-width:1px_0px_0px_0px] [border-style:solid] [border-color:#E6E8EC] [margin:-0.5px_0px_0px_0px]"
+                    >
+                      <div
+                        data-pencil-name="Categoria"
+                        class="box-border [flex:1_1_0] h-fit flex flex-col gap-[4px] justify-start items-start"
+                      >
+                        <div
+                          data-pencil-name="Key"
+                          class="text-[12.5px]/[normal] box-border w-full text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+                        >
+                          Categoria
+                        </div>
+                        <div
+                          data-pencil-name="Value"
+                          class="box-border w-full h-fit shrink-0 flex flex-row gap-[8px] justify-start items-center"
+                        >
+                          <div
+                            data-pencil-name="Text"
+                            class="text-[14.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                          >
+                            Rede e VPN
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        data-pencil-name="Prioridade"
+                        class="box-border [flex:1_1_0] h-fit flex flex-col gap-[4px] justify-start items-start"
+                      >
+                        <div
+                          data-pencil-name="Key"
+                          class="text-[12.5px]/[normal] box-border w-full text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+                        >
+                          Prioridade
+                        </div>
+                        <div
+                          data-pencil-name="Value"
+                          class="box-border w-full h-fit shrink-0 flex flex-row gap-[6px] justify-start items-center"
+                        >
+                          <div
+                            data-pencil-name="Badge"
+                            class="box-border w-fit shrink-0 h-fit flex flex-row gap-[6px] justify-start items-center bg-[#00000000] rounded-[6px]"
+                          >
+                            <div
+                              data-pencil-name="Dot"
+                              class="box-border w-[6px] shrink-0 h-[6px] bg-[#F5A500] rounded-[50%]"
+                            ></div>
+                            <div
+                              data-pencil-name="Label"
+                              class="text-[14.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                            >
+                              Alta
+                            </div>
+                          </div>
+                          <div
+                            data-pencil-name="Due"
+                            class="text-[13.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                          >
+                            · resposta até 13:43
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        data-pencil-name="Afetados"
+                        class="box-border [flex:1_1_0] h-fit flex flex-col gap-[4px] justify-start items-start"
+                      >
+                        <div
+                          data-pencil-name="Key"
+                          class="text-[12.5px]/[normal] box-border w-full text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+                        >
+                          Afetados
+                        </div>
+                        <div
+                          data-pencil-name="Value"
+                          class="box-border w-full h-fit shrink-0 flex flex-row gap-[8px] justify-start items-center"
+                        >
+                          <div
+                            data-pencil-name="Text"
+                            class="text-[14.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                          >
+                            Somente você
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    data-pencil-name="Actions"
+                    class="[box-sizing:content-box] w-[808px] h-[51.5px] shrink-0 flex flex-row gap-[6px] p-[8px_14px_8px_8px] justify-start items-center bg-[#F6F7F9] [border-width:1px_0px_0px_0px] [border-style:solid] [border-color:#E6E8EC] [margin:-0.5px_0px_0px_0px]"
+                  >
+                    <div
+                      data-pencil-name="Confirmar"
+                      class="box-border w-fit shrink-0 h-[36px] flex flex-row gap-[8px] p-[0px_10px_0px_14px] justify-start items-center bg-[#0062C4] rounded-[8px]"
+                    >
+                      <div
+                        data-pencil-name="Label"
+                        class="text-[13.5px]/[normal] box-border text-[#FFFFFF] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+                      >
+                        Confirmar
+                      </div>
+                      <div
+                        data-pencil-name="Kbd"
+                        class="box-border w-fit shrink-0 h-fit flex flex-row gap-0 p-[1px_5px] justify-start items-start bg-[#FFFFFF24] rounded-[6px]"
+                      >
+                        <div
+                          data-pencil-name="Keys"
+                          class="text-[11.5px]/[normal] box-border text-[#FFFFFFCC] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                        >
+                          ⌘↵
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      data-pencil-name="Editar"
+                      class="box-border w-fit shrink-0 h-[36px] [box-shadow:0px_1px_2px_#1B24310D] flex flex-row gap-[10px] p-[0px_14px] justify-start items-center bg-[#FFFFFF] [outline:1px_solid_#1B24311F] [outline-offset:-0.5px] rounded-[8px]"
+                    >
+                      <div
+                        data-pencil-name="Label"
+                        class="text-[13.5px]/[normal] box-border text-[#1B2431] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                      >
+                        Editar
+                      </div>
+                    </div>
+                    <div
+                      data-pencil-name="Cancelar"
+                      class="box-border w-fit shrink-0 h-[36px] flex flex-row gap-[10px] p-[0px_14px] justify-start items-center rounded-[8px]"
+                    >
+                      <div
+                        data-pencil-name="Label"
+                        class="text-[13.5px]/[normal] box-border text-[#3D4656] font-['Schibsted_Grotesk',system-ui,sans-serif] font-medium text-left [white-space:nowrap]"
+                      >
+                        Cancelar
+                      </div>
+                    </div>
+                    <div
+                      data-pencil-name="Gap"
+                      class="box-border [flex:1_1_0] h-[1px] flex flex-row gap-0 justify-start items-start"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div
+              data-pencil-name="Composer Area"
+              class="box-border w-full h-fit shrink-0 flex flex-col gap-[6px] p-[10px_200px_18px_200px] justify-start items-start"
+            >
+              <div
+                data-pencil-name="Composer"
+                class="box-border w-full h-[48px] shrink-0 flex flex-row gap-[8px] p-[0px_6px_0px_16px] justify-start items-center bg-[#FFFFFF] [outline:1px_solid_#1B24311F] [outline-offset:-0.5px] rounded-[12px]"
+              >
+                <div
+                  data-pencil-name="Placeholder"
+                  class="text-[14.5px]/[normal] box-border [flex:1_1_0] text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left"
+                >
+                  Escreva para o Nexo…
+                </div>
+                <div
+                  data-pencil-name="Enviar"
+                  class="box-border w-fit shrink-0 h-[36px] flex flex-row gap-[6px] p-[0px_12px] justify-start items-center bg-[#0062C4] rounded-[6px]"
+                >
+                  <svg
+                    data-pencil-name="Icon"
+                    viewBox="0 0 14 14"
+                    preserveAspectRatio="xMidYMid meet"
+                    data-icon-name="arrow-up"
+                    data-icon-set="lucide"
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="box-border w-[14px] shrink-0 h-[14px] overflow-visible"
+                  >
+                    <path
+                      d="M6.846 2.352q-.085 .013-.157 .064-.068 .048-2.167 2.147l-1.665 1.695q-.365 .363-.464 .503-.055 .085-.055 .198v.041q0 .239 .181 .42 .113 .113 .28 .147 .168 .035 .322-.02 .085-.027 .321-.26 .239-.232 1.374-1.364 1.582-1.582 1.596-1.582 .014 0 .014 3.428v3.011q0 .448 .034 .533 .038 .083 .12 .168 .085 .082 .188 .133 .106 .048 .232 .048 .126 0 .229-.048 .106-.051 .188-.133 .085-.085 .12-.168 .037-.085 .037-.533v-3.011q0-3.428 .014-3.428 .014 0 1.596 1.582 1.135 1.132 1.371 1.364 .239 .233 .324 .26 .154 .055 .322 .02 .167-.034 .28-.147 .181-.181 .181-.42v-.041q0-.113-.055-.198-.099-.14-.464-.516l-1.679-1.682q-2.102-2.112-2.17-2.147-.068-.037-.161-.064-.092-.028-.14-.028-.048 0-.147 .028z"
+                      fill="#ffffff"
+                    />
+                  </svg>
+                  <div
+                    data-pencil-name="Label"
+                    class="text-[13.5px]/[normal] box-border text-[#FFFFFF] font-['Schibsted_Grotesk',system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+                  >
+                    Enviar
+                  </div>
+                </div>
+              </div>
+              <div
+                data-pencil-name="Meta"
+                class="box-border w-full h-fit shrink-0 flex flex-row gap-0 justify-end items-start"
+              >
+                <div
+                  data-pencil-name="Counter"
+                  class="text-[12.5px]/[normal] box-border text-[#5B6472] font-['Schibsted_Grotesk',system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+                >
+                  18/30 mensagens nesta sessão
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
