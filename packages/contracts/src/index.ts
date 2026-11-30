@@ -36,6 +36,7 @@ export {
   type PublicStatsResponse,
 } from './api/response/public-stats-response.ts';
 export { UserResponseSchema, type UserResponse } from './api/response/user-response.ts';
+export { StrongPasswordSchema } from './common/password-policy.ts';
 export { ErrorCode, ErrorResponseSchema, type ErrorResponse } from './common/error-response.ts';
 export {
   ACTOR_ID_HEADER,

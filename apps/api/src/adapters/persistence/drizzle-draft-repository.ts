@@ -23,6 +23,17 @@ function toDraft({
 export function createDrizzleDraftRepository(db: DatabaseExecutor): DraftRepository {
   const selectById = (id: string) =>
     db.select().from(ticketDrafts).where(eq(ticketDrafts.id, id)).limit(1);
+  const selectPending = (conversationId: string) =>
+    db
+      .select()
+      .from(ticketDrafts)
+      .where(
+        and(
+          eq(ticketDrafts.conversationId, conversationId),
+          eq(ticketDrafts.status, DraftStatus.PENDING),
+        ),
+      )
+      .orderBy(asc(ticketDrafts.createdAt), asc(ticketDrafts.id));
 
   return {
     async nextId() {
@@ -55,16 +66,11 @@ export function createDrizzleDraftRepository(db: DatabaseExecutor): DraftReposit
         .where(eq(ticketDrafts.id, id));
     },
     async listPending(conversationId) {
-      const rows = await db
-        .select()
-        .from(ticketDrafts)
-        .where(
-          and(
-            eq(ticketDrafts.conversationId, conversationId),
-            eq(ticketDrafts.status, DraftStatus.PENDING),
-          ),
-        )
-        .orderBy(asc(ticketDrafts.createdAt), asc(ticketDrafts.id));
+      const rows = await selectPending(conversationId);
+      return rows.map(toDraft);
+    },
+    async listPendingForUpdate(conversationId) {
+      const rows = await selectPending(conversationId).for('update');
       return rows.map(toDraft);
     },
   };

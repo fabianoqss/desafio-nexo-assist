@@ -1,8 +1,8 @@
-import { createHash } from 'node:crypto';
 import { ErrorResponseSchema, REQUEST_ID_HEADER, UserResponseSchema } from '@nexo/contracts';
 import { UserRole } from '@nexo/domain';
 import { SEED_USERS } from '@nexo/seed-data';
 import { Hono } from 'hono';
+import { createHash } from 'node:crypto';
 import pino from 'pino';
 import { describe, expect, it, vi } from 'vitest';
 import { unavailableAgentTurnRunner } from '../../../src/adapters/agent/unavailable-agent-turn-runner.ts';
@@ -14,6 +14,12 @@ import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-m
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
+import {
+  authFixture,
+  testPassword,
+  usersWithPasswords,
+  testPasswordHash,
+} from '../../support/password-fixture.ts';
 import { RecordingMetrics } from '../../support/recording-metrics.ts';
 
 const origin = 'https://web.example.com';
@@ -23,12 +29,13 @@ const clearedSessionCookie =
   '__Host-nexo_session=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax';
 
 function setup(sessionTtlHours = 12) {
-  const store = new InMemoryApiStore(SEED_USERS);
+  const store = new InMemoryApiStore(usersWithPasswords);
   const clock = new FixedClock();
   const metrics = new RecordingMetrics();
   const logs: string[] = [];
   const logger = pino({ base: null, timestamp: false }, { write: (line) => logs.push(line) });
   const app = createApp({
+    ...authFixture,
     logger,
     checkReadiness: () => Promise.resolve(true),
     env: { WEB_ORIGIN: origin, TRUST_PROXY: true, SESSION_TTL_HOURS: sessionTtlHours },
@@ -49,7 +56,7 @@ function setup(sessionTtlHours = 12) {
   });
 
   function login(
-    body: unknown = { email: anaEmail, password: 'senha-privada' },
+    body: unknown = { email: anaEmail, password: testPassword },
     headers: Record<string, string> = {},
   ) {
     return app.request('/auth/login', {
@@ -81,7 +88,7 @@ describe('rotas de autenticação', () => {
     const { store, clock, login } = setup();
     const response = await login({
       email: ' ANA.SOUZA@NEXO.COM.BR ',
-      password: 'senha',
+      password: testPassword,
       userId: 'identidade-forjada',
       role: UserRole.ANALYST,
     });
@@ -126,39 +133,81 @@ describe('rotas de autenticação', () => {
     const response = await instrumentedApp.request('/auth/login', {
       method: 'POST',
       headers: { Origin: origin, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: anaEmail, password: 'senha' }),
+      body: JSON.stringify({ email: anaEmail, password: testPassword }),
     });
 
     expect(response.status).toBe(200);
     const { setCookie } = readSessionCookie(response);
     expect(setCookie).toContain('; Max-Age=10800;');
     expect(cookieAtJson).not.toBeNull();
-    expect(now).toHaveBeenCalledTimes(2);
+    expect(now).toHaveBeenCalledTimes(3);
   });
 
-  it('responde da mesma forma e conta as falhas para e-mail desconhecido e senha vazia', async () => {
-    const { login, metrics } = setup();
-    const unknown = await login({ email: 'desconhecido@example.com', password: 'senha' });
-    const empty = await login({ email: anaEmail, password: '' });
-    const invalidEmailAndEmptyPassword = await login({ email: 'invalido', password: '' });
+  it('retorna o mesmo 401 sem dados sensíveis para todas as credenciais inválidas', async () => {
+    const { login, metrics, store, logs } = setup();
+    const previousUser = {
+      ...ana,
+      id: '00000000-0000-4000-8000-000000000099',
+      email: 'legado@example.com',
+    };
+    await store.users.upsertMany([previousUser]);
+    const attempts = [
+      { email: 'desconhecido@example.com', password: testPassword },
+      { email: previousUser.email, password: testPassword },
+      { email: anaEmail, password: 'senha-incorreta' },
+      { email: anaEmail, password: '' },
+      { email: 'invalido', password: '' },
+    ];
 
-    expect(unknown.status).toBe(401);
-    expect(empty.status).toBe(401);
-    expect(invalidEmailAndEmptyPassword.status).toBe(401);
-    expect(ErrorResponseSchema.parse(await unknown.json())).toEqual({
-      error: { code: 'INVALID_CREDENTIALS', message: 'Credenciais inválidas' },
+    for (const credentials of attempts) {
+      const response = await login(credentials);
+      expect(response.status).toBe(401);
+      expect(response.headers.get('Set-Cookie')).toBeNull();
+      expect(await response.json()).toEqual({
+        error: { code: 'INVALID_CREDENTIALS', message: 'Credenciais inválidas' },
+      });
+    }
+    expect(metrics.calls.filter(({ method }) => method === 'increment')).toEqual(
+      attempts.map(() => ({
+        method: 'increment',
+        name: 'nexo_logins_total',
+        labels: { result: 'failure' },
+      })),
+    );
+    const log = logs.join('');
+    for (const { email, password } of attempts) {
+      expect(log).not.toContain(email);
+      if (password) expect(log).not.toContain(password);
+    }
+    expect(log).not.toContain(testPasswordHash);
+  });
+
+  it('bloqueia a conta entre IPs e aceita a senha certa ao expirar a janela', async () => {
+    const { login, clock, metrics } = setup();
+    const unknown = await login({ email: 'sem-conta@example.com', password: 'incorreta' });
+    const expected = await unknown.json();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const failed = await login(
+        { email: anaEmail.toUpperCase(), password: 'incorreta' },
+        { 'X-Forwarded-For': `192.0.2.${String(attempt + 10)}` },
+      );
+      expect(failed.status).toBe(401);
+      expect(await failed.json()).toEqual(expected);
+    }
+    const locked = await login();
+    expect(locked.status).toBe(429);
+    expect(locked.headers.get('Retry-After')).toBe('900');
+    expect(locked.headers.get('Set-Cookie')).toBeNull();
+    expect(metrics.calls).toContainEqual({
+      method: 'increment',
+      name: 'nexo_logins_total',
+      labels: { result: 'locked' },
     });
-    expect(ErrorResponseSchema.parse(await empty.json())).toEqual({
-      error: { code: 'INVALID_CREDENTIALS', message: 'Credenciais inválidas' },
-    });
-    expect(ErrorResponseSchema.parse(await invalidEmailAndEmptyPassword.json())).toEqual({
-      error: { code: 'INVALID_CREDENTIALS', message: 'Credenciais inválidas' },
-    });
-    expect(metrics.calls).toEqual([
-      { method: 'increment', name: 'nexo_logins_total', labels: { result: 'failure' } },
-      { method: 'increment', name: 'nexo_logins_total', labels: { result: 'failure' } },
-      { method: 'increment', name: 'nexo_logins_total', labels: { result: 'failure' } },
-    ]);
+    expect(
+      metrics.calls.filter(({ name }) => name === 'nexo_password_verify_seconds'),
+    ).toHaveLength(6);
+    clock.set(new Date(clock.now().getTime() + 900_000));
+    expect((await login()).status).toBe(200);
   });
 
   it('mantém o erro de validação para outros formatos de credenciais', async () => {
@@ -306,7 +355,7 @@ describe('rotas de autenticação', () => {
     const { cookie } = readSessionCookie(await login());
 
     const rejected = await login(
-      { email: 'desconhecido@example.com', password: 'senha' },
+      { email: 'desconhecido@example.com', password: testPassword },
       { Cookie: cookie },
     );
 
@@ -330,16 +379,18 @@ describe('rotas de autenticação', () => {
     expect(failed.status).toBe(500);
     expect(failed.headers.get('Set-Cookie')).toBeNull();
     expect((await app.request('/auth/me', { headers: { Cookie: cookie } })).status).toBe(200);
-    expect(metrics.calls).toEqual([
+    expect(metrics.calls.filter(({ method }) => method === 'increment')).toEqual([
       { method: 'increment', name: 'nexo_logins_total', labels: { result: 'success' } },
     ]);
   });
 
   it('limita a décima primeira tentativa por IP e informa quando tentar novamente', async () => {
     const { clock, login, metrics } = setup();
-    const credentials = { email: 'desconhecido@example.com', password: 'senha' };
+    const credentials = { email: 'desconhecido@example.com', password: testPassword };
     for (let attempt = 0; attempt < 10; attempt++) {
-      expect((await login(credentials)).status).toBe(401);
+      expect(
+        (await login({ ...credentials, email: `conta${String(attempt)}@example.com` })).status,
+      ).toBe(401);
     }
 
     const limited = await login(credentials);
@@ -399,7 +450,9 @@ describe('rotas de autenticação', () => {
     if (analyst === undefined) {
       throw new Error('Analista ausente no seed');
     }
-    const approved = readSessionCookie(await login({ email: analyst.email, password: 'senha' }));
+    const approved = readSessionCookie(
+      await login({ email: analyst.email, password: testPassword }),
+    );
     expect(
       (await app.request('/teste/analistas', { headers: { Cookie: approved.cookie } })).status,
     ).toBe(204);
@@ -422,8 +475,9 @@ describe('rotas de autenticação', () => {
       durationMs,
     });
     expect(logs.join('')).not.toContain(token);
+    expect(logs.join('')).not.toContain(testPasswordHash);
     expect(logs.join('')).not.toContain(anaEmail);
-    expect(logs.join('')).not.toContain('senha-privada');
+    expect(logs.join('')).not.toContain(testPassword);
     expect(logs.join('')).not.toContain(ana.name);
   });
 });

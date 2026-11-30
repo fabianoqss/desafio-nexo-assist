@@ -8,11 +8,8 @@ interface Window {
 
 const cleanupIntervalMs = 60_000;
 
-function blocked(expiresAt: number, timestamp: number) {
-  return {
-    allowed: false,
-    retryAfterSeconds: Math.max(1, Math.ceil((expiresAt - timestamp) / 1_000)),
-  };
+function retryAfter(expiresAt: number, timestamp: number): number {
+  return Math.max(1, Math.ceil((expiresAt - timestamp) / 1_000));
 }
 
 export function createInMemoryRateLimiter({
@@ -22,6 +19,17 @@ export function createInMemoryRateLimiter({
   let nextCleanupAt = -Infinity;
 
   return {
+    isBlocked(key, _limit, _windowMs, now) {
+      const window = windows.get(key);
+      const timestamp = now.getTime();
+      if (window && window.expiresAt > timestamp && window.count >= window.limit) {
+        return {
+          blocked: true,
+          retryAfterSeconds: retryAfter(window.expiresAt, timestamp),
+        };
+      }
+      return { blocked: false, retryAfterSeconds: 0 };
+    },
     consume(key, limit, windowMs, now) {
       const timestamp = now.getTime();
       let window = windows.get(key);
@@ -46,7 +54,10 @@ export function createInMemoryRateLimiter({
           soonestExpiry = Math.min(soonestExpiry ?? candidate.expiresAt, candidate.expiresAt);
         }
         if (windows.size >= maxKeys) {
-          return blocked(soonestExpiry ?? timestamp, timestamp);
+          return {
+            allowed: false,
+            retryAfterSeconds: retryAfter(soonestExpiry ?? timestamp, timestamp),
+          };
         }
       }
 
@@ -56,7 +67,7 @@ export function createInMemoryRateLimiter({
       }
 
       if (window.count >= window.limit) {
-        return blocked(window.expiresAt, timestamp);
+        return { allowed: false, retryAfterSeconds: retryAfter(window.expiresAt, timestamp) };
       }
 
       window.count += 1;

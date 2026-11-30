@@ -27,6 +27,7 @@ import type { Conversation } from '../../../src/application/model/conversation.t
 import type { Draft } from '../../../src/application/model/draft.ts';
 import { createFakeTicketService } from '../../support/fake-ticket-service.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
+import { authFixture, testPassword, usersWithPasswords } from '../../support/password-fixture.ts';
 import { startPostgres } from '../../support/postgres-container.ts';
 import { RecordingMetrics } from '../../support/recording-metrics.ts';
 
@@ -109,7 +110,7 @@ describe('rotas de rascunhos com PostgreSQL e cliente resiliente', () => {
       sql`truncate table users, sessions, conversations, messages, ticket_drafts restart identity`,
     );
     await db.execute(sql`alter sequence public.draft_number_seq restart with 400`);
-    await unitOfWork.run(({ users }) => users.upsertMany(SEED_USERS));
+    await unitOfWork.run(({ users }) => users.upsertMany(usersWithPasswords));
   });
 
   function setup(fetchOverride?: typeof globalThis.fetch) {
@@ -135,6 +136,7 @@ describe('rotas de rascunhos com PostgreSQL e cliente resiliente', () => {
       },
     });
     const app = createApp({
+      ...authFixture,
       logger,
       checkReadiness: () => Promise.resolve(true),
       env: { WEB_ORIGIN: origin, TRUST_PROXY: false, SESSION_TTL_HOURS: 12 },
@@ -153,7 +155,7 @@ describe('rotas de rascunhos com PostgreSQL e cliente resiliente', () => {
       const response = await app.request('/auth/login', {
         method: 'POST',
         headers: { Origin: origin, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: 'senha' }),
+        body: JSON.stringify({ email, password: testPassword }),
       });
       const cookie = response.headers.get('Set-Cookie')?.split(';')[0];
       if (!cookie) {

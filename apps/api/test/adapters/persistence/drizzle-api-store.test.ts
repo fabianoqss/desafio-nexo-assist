@@ -77,6 +77,16 @@ describe('persistência da API com PostgreSQL', () => {
 
   it('seleciona usuários por e-mail e IDs', async () => {
     await unitOfWork.run(async ({ users }) => {
+      expect(await users.findCredentialsByEmail(ana.email)).toEqual({
+        user: ana,
+        passwordHash: null,
+      });
+      await users.upsertMany([{ ...ana, passwordHash: 'hash-de-teste' }]);
+      await users.upsertMany([ana]);
+      expect(await users.findCredentialsByEmail(ana.email)).toEqual({
+        user: ana,
+        passwordHash: 'hash-de-teste',
+      });
       expect(await users.findByEmail(ana.email)).toStrictEqual(ana);
       expect(await users.findById(gabriela.id)).toStrictEqual(gabriela);
       expect(await users.findByEmail('ausente@nexo.com.br')).toBeUndefined();
@@ -148,6 +158,7 @@ describe('persistência da API com PostgreSQL', () => {
       await drafts.insert(pending);
       expect(await drafts.findByIdForUpdate(pending.id)).toStrictEqual(pending);
       expect(await drafts.listPending(entry.id)).toStrictEqual([pending]);
+      expect(await drafts.listPendingForUpdate(entry.id)).toStrictEqual([pending]);
       const confirmed: Draft = {
         ...pending,
         status: 'CONFIRMED',
@@ -157,6 +168,7 @@ describe('persistência da API com PostgreSQL', () => {
       await drafts.update(confirmed);
       expect(await drafts.findById(pending.id)).toStrictEqual(confirmed);
       expect(await drafts.listPending(entry.id)).toStrictEqual([]);
+      expect(await drafts.listPendingForUpdate(entry.id)).toStrictEqual([]);
       await drafts.update(pending);
       expect(await drafts.findById(pending.id)).toStrictEqual(pending);
     });

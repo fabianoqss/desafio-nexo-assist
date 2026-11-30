@@ -1,8 +1,9 @@
-import { LoginRequestSchema, UserResponseSchema } from '@nexo/contracts';
+import { type LoginRequest, LoginRequestSchema, UserResponseSchema } from '@nexo/contracts';
 import { UnauthorizedError, ValidationError } from '@nexo/server-kit';
 import { type Context, Hono } from 'hono';
 import type { User } from '../../../application/model/user.ts';
 import type { Metrics } from '../../../application/ports/metrics.ts';
+import type { PasswordHasher } from '../../../application/ports/password-hasher.ts';
 import type { RateLimiter } from '../../../application/ports/rate-limiter.ts';
 import type { UnitOfWork } from '../../../application/ports/unit-of-work.ts';
 import { login } from '../../../application/use-cases/auth/login.ts';
@@ -26,6 +27,8 @@ export interface AuthDependencies extends SessionDependencies {
   metrics: Metrics;
   rateLimiter: RateLimiter;
   unitOfWork: UnitOfWork;
+  passwordHasher: PasswordHasher;
+  dummyPasswordHash: string;
 }
 
 function userResponse(context: Context<SessionEnv>, user: User) {
@@ -39,7 +42,7 @@ function userResponse(context: Context<SessionEnv>, user: User) {
 }
 
 export function authRoutes(deps: AuthDependencies) {
-  const { env, clock, metrics, rateLimiter, unitOfWork } = deps;
+  const { env, clock, metrics, rateLimiter } = deps;
   const routes = new Hono<SessionEnv>();
   const limitLogin = rateLimit<SessionEnv>({
     scope: 'login',
@@ -60,14 +63,29 @@ export function authRoutes(deps: AuthDependencies) {
     const body = await context.req.json<unknown>().catch(() => {
       throw new ValidationError('Dados inválidos');
     });
-    if (typeof body === 'object' && body !== null && 'password' in body && body.password === '') {
-      metrics.increment('nexo_logins_total', { result: 'failure' });
-      throw new UnauthorizedError('INVALID_CREDENTIALS');
+    const parsed = LoginRequestSchema.safeParse(body);
+    let request: LoginRequest;
+    if (parsed.success) {
+      request = parsed.data;
+    } else if (
+      typeof body === 'object' &&
+      body !== null &&
+      'password' in body &&
+      body.password === ''
+    ) {
+      const email = LoginRequestSchema.shape.email.safeParse(
+        'email' in body ? body.email : undefined,
+      );
+      if (!email.success) {
+        metrics.increment('nexo_logins_total', { result: 'failure' });
+        throw new UnauthorizedError('INVALID_CREDENTIALS');
+      }
+      request = { email: email.data, password: '' };
+    } else {
+      throw new ValidationError('Dados inválidos');
     }
-
-    const request = LoginRequestSchema.parse(body);
     const { token, user } = await login(
-      { unitOfWork, clock, metrics, sessionTtlHours: env.SESSION_TTL_HOURS },
+      { ...deps, sessionTtlHours: env.SESSION_TTL_HOURS },
       request,
       getSessionCookie(context),
     );

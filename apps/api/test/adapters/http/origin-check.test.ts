@@ -9,6 +9,7 @@ import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-m
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
+import { authFixture } from '../../support/password-fixture.ts';
 
 const webOrigin = 'http://localhost:5173';
 
@@ -16,6 +17,7 @@ function createTestApp() {
   const store = new InMemoryApiStore();
   const logger = createLogger('silent');
   const app = createApp({
+    ...authFixture,
     logger,
     checkReadiness: () => Promise.resolve(true),
     env: { WEB_ORIGIN: webOrigin, TRUST_PROXY: false, SESSION_TTL_HOURS: 12 },

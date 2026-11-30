@@ -3,17 +3,19 @@ import { createLogger } from '@nexo/server-kit';
 import pino from 'pino';
 import { describe, expect, it } from 'vitest';
 import { unavailableAgentTurnRunner } from '../../../src/adapters/agent/unavailable-agent-turn-runner.ts';
-import { createInMemoryConversationEventBus } from '../../../src/adapters/events/in-memory-conversation-event-bus.ts';
 import { systemClock } from '../../../src/adapters/clock/system-clock.ts';
+import { createInMemoryConversationEventBus } from '../../../src/adapters/events/in-memory-conversation-event-bus.ts';
 import { createApp } from '../../../src/adapters/http/app.ts';
 import { noopMetrics } from '../../../src/adapters/metrics/noop-metrics.ts';
 import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
+import { authFixture } from '../../support/password-fixture.ts';
 
 function appWithReadiness(checkReadiness: () => Promise<boolean>, logger = createLogger('silent')) {
   const store = new InMemoryApiStore();
   return createApp({
+    ...authFixture,
     logger,
     checkReadiness,
     env: { WEB_ORIGIN: 'http://localhost:5173', TRUST_PROXY: false, SESSION_TTL_HOURS: 12 },
