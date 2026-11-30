@@ -1,5 +1,5 @@
 import type { ConversationResponse } from '@nexo/contracts';
-import { CONVERSATION_STATUS_META } from '../chat-labels.ts';
+import { CONVERSATION_STATUS_META } from './chat-labels.ts';
 
 interface ConversationStatusBadgeProps {
   status: ConversationResponse['status'];

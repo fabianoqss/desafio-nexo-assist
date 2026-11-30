@@ -1,16 +1,16 @@
 import type { ConversationResponse, UserResponse } from '@nexo/contracts';
 import { MessageSquare, UserRound } from 'lucide-react';
+import { canConversationAcceptMessages } from '../../../shared/chat/chat-labels.ts';
+import { ConversationStatusBadge } from '../../../shared/chat/conversation-status-badge.tsx';
+import type { MessagePresentationMeta } from '../../../shared/chat/message-types.ts';
 import { AppShell, type AppNavItem } from '../../../shared/layout/app-shell.tsx';
-import { canConversationAcceptMessages } from '../chat-labels.ts';
 import { ChatComposer } from '../components/chat-composer.tsx';
-import { ConversationStatusBadge } from '../components/conversation-status-badge.tsx';
 import { HandoffBanner } from '../components/handoff-banner.tsx';
 import { MessageList } from '../components/message-list.tsx';
 import {
   fixtureEmployee,
   fixtureMessageMeta,
   fixtureNewTicketConversation,
-  type MessagePresentationMeta,
 } from '../fixtures/chat-fixtures.ts';
 
 export interface ChatPageProps {

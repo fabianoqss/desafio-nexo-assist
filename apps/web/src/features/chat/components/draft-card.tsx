@@ -7,7 +7,7 @@ import {
   IMPACT_LABELS,
   PRIORITY_DOT_CLASSES,
   PRIORITY_LABELS,
-} from '../chat-labels.ts';
+} from '../../../shared/chat/chat-labels.ts';
 
 interface DraftCardProps {
   draft: DraftResponse;

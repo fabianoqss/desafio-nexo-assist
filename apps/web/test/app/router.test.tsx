@@ -28,4 +28,12 @@ describe('appRoutes', () => {
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('log', { name: 'Mensagens da conversa' })).toBeInTheDocument();
   });
+
+  it('renders the analyst console page at /console', () => {
+    renderAt('/console');
+
+    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Console' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('region', { name: 'Fila de conversas' })).toBeInTheDocument();
+  });
 });

@@ -1,11 +1,7 @@
 import type { ConversationResponse, UserResponse } from '@nexo/contracts';
+import type { MessagePresentationMeta } from '../../../shared/chat/message-types.ts';
 
-export interface MessagePresentationMeta {
-  steps?: string[];
-  question?: string;
-  quickReplies?: string[];
-  selectedReply?: string;
-}
+export type { MessagePresentationMeta };
 
 export const fixtureEmployee: UserResponse = {
   id: '11111111-1111-4111-8111-111111111111',

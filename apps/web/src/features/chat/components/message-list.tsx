@@ -1,7 +1,7 @@
 import type { DraftResponse, MessageResponse } from '@nexo/contracts';
-import type { MessagePresentationMeta } from '../fixtures/chat-fixtures.ts';
+import { MessageBubble } from '../../../shared/chat/message-bubble.tsx';
+import type { MessagePresentationMeta } from '../../../shared/chat/message-types.ts';
 import { DraftCard } from './draft-card.tsx';
-import { MessageBubble } from './message-bubble.tsx';
 
 interface MessageListProps {
   messages: readonly MessageResponse[];

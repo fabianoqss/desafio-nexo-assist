@@ -3,6 +3,7 @@ import { LogOut, Menu, X, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { NexoMark } from '../brand/nexo-mark.tsx';
+import { getInitials } from '../chat/chat-labels.ts';
 import { TopBar } from './top-bar.tsx';
 
 export interface AppNavItem {
@@ -22,16 +23,6 @@ interface AppShellProps {
   topBarRight?: ReactNode;
   onLogout: () => void;
   children: ReactNode;
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) {
-    return 'NX';
-  }
-  const first = parts[0]?.[0] ?? '';
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
-  return `${first}${last}`.toUpperCase();
 }
 
 function SidebarContent({
