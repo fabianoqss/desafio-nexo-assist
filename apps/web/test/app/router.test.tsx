@@ -36,4 +36,16 @@ describe('appRoutes', () => {
     expect(screen.getByRole('link', { name: 'Console' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('region', { name: 'Fila de conversas' })).toBeInTheDocument();
   });
+
+  it('renders the profile page at /perfil', () => {
+    renderAt('/perfil');
+
+    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Meu perfil' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Meu perfil' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Dados de acesso' })).toBeInTheDocument();
+  });
 });

@@ -1,9 +1,9 @@
 import type { ConversationResponse, UserResponse } from '@nexo/contracts';
-import { MessageSquare, UserRound } from 'lucide-react';
 import { canConversationAcceptMessages } from '../../../shared/chat/chat-labels.ts';
 import { ConversationStatusBadge } from '../../../shared/chat/conversation-status-badge.tsx';
 import type { MessagePresentationMeta } from '../../../shared/chat/message-types.ts';
-import { AppShell, type AppNavItem } from '../../../shared/layout/app-shell.tsx';
+import { buildAppNavItems } from '../../../shared/layout/app-nav.ts';
+import { AppShell } from '../../../shared/layout/app-shell.tsx';
 import { ChatComposer } from '../components/chat-composer.tsx';
 import { HandoffBanner } from '../components/handoff-banner.tsx';
 import { MessageList } from '../components/message-list.tsx';
@@ -27,22 +27,6 @@ export interface ChatPageProps {
 
 const noop = () => undefined;
 
-const NAV_ITEMS: readonly AppNavItem[] = [
-  {
-    id: 'chat',
-    label: 'Atendimento',
-    icon: MessageSquare,
-    to: '/chat',
-    active: true,
-  },
-  {
-    id: 'profile',
-    label: 'Meu perfil',
-    icon: UserRound,
-    onSelect: noop,
-  },
-];
-
 export function ChatPage({
   employee = fixtureEmployee,
   conversation = fixtureNewTicketConversation,
@@ -54,6 +38,7 @@ export function ChatPage({
   onRequestHandoff = noop,
   onLogout = noop,
 }: ChatPageProps) {
+  const navItems = buildAppNavItems(employee.role, 'chat');
   const acceptsMessages = canConversationAcceptMessages(conversation);
   const isAtMessageLimit = conversation.employeeMessageCount >= conversation.maxEmployeeMessages;
 
@@ -70,7 +55,7 @@ export function ChatPage({
   return (
     <AppShell
       user={employee}
-      navItems={NAV_ITEMS}
+      navItems={navItems}
       breadcrumbRoot="Service desk de TI"
       breadcrumbCurrent="Atendimento"
       topBarRight={<ConversationStatusBadge status={conversation.status} />}
