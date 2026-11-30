@@ -2,7 +2,7 @@ import { UserRole } from '@nexo/domain';
 import { SEED_USERS } from '@nexo/seed-data';
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
+import { createInMemoryLoginAttemptLimiter } from '../../../src/adapters/rate-limit/in-memory-login-attempt-limiter.ts';
 import { hashSessionToken } from '../../../src/application/auth/session-token.ts';
 import { login } from '../../../src/application/use-cases/auth/login.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
@@ -30,7 +30,7 @@ function setup() {
   const metrics = new RecordingMetrics();
   return {
     ...authFixture,
-    rateLimiter: createInMemoryRateLimiter(),
+    loginAttemptLimiter: createInMemoryLoginAttemptLimiter(),
     users: store.users,
     sessions: store.sessions,
     unitOfWork: store,
@@ -139,41 +139,89 @@ describe('login', () => {
     },
   );
 
-  it.each([true, false])('respeita o bloqueio iniciado durante a verificação', async (valid) => {
-    const deps = setup();
-    const started = Promise.withResolvers<undefined>();
-    const finished = Promise.withResolvers<boolean>();
-    const verifying = {
-      ...deps,
-      passwordHasher: {
-        hash: deps.passwordHasher.hash.bind(deps.passwordHasher),
-        verify: () => {
-          started.resolve(undefined);
-          return finished.promise;
-        },
-      },
-    };
-    const pending = login(verifying, { email, password: testPassword });
-    await started.promise;
-    for (let failure = 0; failure < 5; failure++) {
-      deps.rateLimiter.consume(`login-email:${email}`, 5, 900_000, deps.clock.now());
-    }
-    const run = vi.spyOn(deps.unitOfWork, 'run');
-    finished.resolve(valid);
-    await expect(pending).rejects.toMatchObject({ code: 'RATE_LIMITED', retryAfterSeconds: 900 });
-    expect(run).not.toHaveBeenCalled();
-    expect(deps.metrics.calls.at(-1)).toEqual({
-      method: 'increment',
-      name: 'nexo_logins_total',
-      labels: { result: 'locked' },
-    });
+  it('reserva no máximo cinco verificações para dez logins simultâneos da mesma conta', async () => {
+    const verify = vi.fn(() => Promise.resolve(false));
+    const deps = { ...setup(), passwordHasher: { hash: vi.fn(), verify } };
+    const lookup = vi.spyOn(deps.users, 'findCredentialsByEmail');
+    await Promise.all(
+      Array.from({ length: 10 }, (_, index) =>
+        expect(login(deps, { email, password: 'incorreta' })).rejects.toMatchObject({
+          code: index < 5 ? 'INVALID_CREDENTIALS' : 'RATE_LIMITED',
+        }),
+      ),
+    );
+    expect(lookup).toHaveBeenCalledTimes(5);
+    expect(verify).toHaveBeenCalledTimes(5);
   });
 
-  it('logins bem-sucedidos não consomem o limite da conta', async () => {
+  it('reserva a última vaga após quatro falhas e bloqueia a senha correta que chega depois', async () => {
+    const verify = vi.fn((password: string) => Promise.resolve(password === testPassword));
+    const deps = { ...setup(), passwordHasher: { hash: vi.fn(), verify } };
+    const attempt = (password: string) => login(deps, { email, password });
+    for (let i = 0; i < 4; i++) {
+      await expect(attempt('incorreta')).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    }
+    await Promise.all([
+      expect(attempt('incorreta')).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' }),
+      expect(attempt(testPassword)).rejects.toMatchObject({ code: 'RATE_LIMITED' }),
+    ]);
+    expect(verify).toHaveBeenCalledTimes(5);
+  });
+
+  it('libera a reserva se a consulta de credenciais ou a verificação falhar', async () => {
+    const deps = {
+      ...setup(),
+      loginAttemptLimiter: createInMemoryLoginAttemptLimiter({ maxInFlight: 1 }),
+    };
+    const failure = new Error('Serviço indisponível');
+    const attempt = () => login(deps, { email, password: testPassword });
+    vi.spyOn(deps.users, 'findCredentialsByEmail').mockRejectedValueOnce(failure);
+    await expect(attempt()).rejects.toBe(failure);
+    vi.spyOn(deps.passwordHasher, 'verify').mockRejectedValueOnce(failure);
+    await expect(attempt()).rejects.toBe(failure);
+    await expect(attempt()).resolves.toMatchObject({ user: { email } });
+  });
+
+  it('logins bem-sucedidos liberam a vaga sem consumir o limite da conta', async () => {
     const deps = setup();
-    const consume = vi.spyOn(deps.rateLimiter, 'consume');
-    await login(deps, { email, password: testPassword });
-    expect(consume).not.toHaveBeenCalled();
+    for (let i = 0; i < 6; i++) {
+      await expect(login(deps, { email, password: testPassword })).resolves.toMatchObject({
+        user: { email },
+      });
+    }
+  });
+
+  it('usa o mesmo limite ao mudar o cadastro, o formato do e-mail ou a senha', async () => {
+    const store = new InMemoryApiStore();
+    const verify = vi.fn(() => Promise.resolve(false));
+    const deps = { ...setup(), users: store.users, passwordHasher: { verify, hash: vi.fn() } };
+    const attempt = (address: string, password: string) =>
+      login(deps, { email: address, password });
+    const ana = SEED_USERS[0];
+    await expect(attempt(email, testPassword)).rejects.toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+    });
+    await store.users.upsertMany([ana]);
+    await expect(attempt(email.toUpperCase(), testPassword)).rejects.toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+    });
+    await store.users.upsertMany([{ ...ana, passwordHash: '' }]);
+    await expect(attempt(email, testPassword)).rejects.toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+    });
+    await store.users.upsertMany([{ ...ana, passwordHash: legacyHash }]);
+    await expect(attempt(email, '')).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    await expect(attempt(`  ${email.toUpperCase()}  `, 'errada')).rejects.toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+    });
+    await expect(attempt(email, testPassword)).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    expect(verify.mock.calls).toEqual([
+      [testPassword, deps.dummyPasswordHash],
+      [testPassword, deps.dummyPasswordHash],
+      [testPassword, deps.dummyPasswordHash],
+      ['', legacyHash],
+      ['errada', legacyHash],
+    ]);
   });
 
   it.each([

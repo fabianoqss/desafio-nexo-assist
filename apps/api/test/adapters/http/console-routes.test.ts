@@ -21,6 +21,7 @@ import { createDatabase } from '../../../src/adapters/persistence/database.ts';
 import { createDrizzleSessionRepository } from '../../../src/adapters/persistence/drizzle-session-repository.ts';
 import { createDrizzleUnitOfWork } from '../../../src/adapters/persistence/drizzle-unit-of-work.ts';
 import { createDrizzleUserRepository } from '../../../src/adapters/persistence/drizzle-user-repository.ts';
+import { createInMemoryLoginAttemptLimiter } from '../../../src/adapters/rate-limit/in-memory-login-attempt-limiter.ts';
 import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import type {
@@ -58,6 +59,7 @@ function setup(
     env: { WEB_ORIGIN: origin, TRUST_PROXY: false, SESSION_TTL_HOURS: 12 },
     clock,
     metrics,
+    loginAttemptLimiter: createInMemoryLoginAttemptLimiter(),
     rateLimiter: createInMemoryRateLimiter(),
     eventBus,
     agentTurnRunner: {

@@ -2,6 +2,7 @@ import { type LoginRequest, LoginRequestSchema, UserResponseSchema } from '@nexo
 import { UnauthorizedError, ValidationError } from '@nexo/server-kit';
 import { type Context, Hono } from 'hono';
 import type { User } from '../../../application/model/user.ts';
+import type { LoginAttemptLimiter } from '../../../application/ports/login-attempt-limiter.ts';
 import type { Metrics } from '../../../application/ports/metrics.ts';
 import type { PasswordHasher } from '../../../application/ports/password-hasher.ts';
 import type { RateLimiter } from '../../../application/ports/rate-limiter.ts';
@@ -26,6 +27,7 @@ export interface AuthDependencies extends SessionDependencies {
   env: Pick<Env, 'WEB_ORIGIN' | 'TRUST_PROXY' | 'SESSION_TTL_HOURS'>;
   metrics: Metrics;
   rateLimiter: RateLimiter;
+  loginAttemptLimiter: LoginAttemptLimiter;
   unitOfWork: UnitOfWork;
   passwordHasher: PasswordHasher;
   dummyPasswordHash: string;

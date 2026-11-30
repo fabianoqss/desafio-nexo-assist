@@ -10,8 +10,10 @@ import { createInMemoryConversationEventBus } from '../../../src/adapters/events
 import { createApp } from '../../../src/adapters/http/app.ts';
 import { requireRole } from '../../../src/adapters/http/middleware/require-role.ts';
 import { session } from '../../../src/adapters/http/middleware/session.ts';
+import { createInMemoryLoginAttemptLimiter } from '../../../src/adapters/rate-limit/in-memory-login-attempt-limiter.ts';
 import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
+import { seedApi } from '../../../src/seed/seed.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
 import {
@@ -41,6 +43,7 @@ function setup(sessionTtlHours = 12) {
     env: { WEB_ORIGIN: origin, TRUST_PROXY: true, SESSION_TTL_HOURS: sessionTtlHours },
     clock,
     metrics,
+    loginAttemptLimiter: createInMemoryLoginAttemptLimiter(),
     rateLimiter: createInMemoryRateLimiter(),
     users: store.users,
     sessions: store.sessions,
@@ -272,6 +275,18 @@ describe('rotas de autenticação', () => {
     const expired = await app.request('/auth/me', { headers: { Cookie: cookie } });
     expect(expired.status).toBe(401);
     expect(ErrorResponseSchema.parse(await expired.json()).error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('o re-seed revoga o cookie existente e permite login com a nova senha', async () => {
+    const { app, clock, login, store } = setup();
+    const { cookie } = readSessionCookie(await login());
+    const me = () => app.request('/auth/me', { headers: { Cookie: cookie } });
+    expect((await me()).status).toBe(200);
+    const password = `${testPassword}2`;
+    await seedApi(store, clock.now(), password, authFixture.passwordHasher);
+    expect((await me()).status).toBe(401);
+    expect((await login()).status).toBe(401);
+    expect((await login({ email: anaEmail, password })).status).toBe(200);
   });
 
   it('revoga o token no logout e expira o cookie com os mesmos atributos', async () => {

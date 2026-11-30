@@ -1,3 +1,8 @@
+import { StrongPasswordSchema } from '@nexo/contracts';
+import { inArray } from 'drizzle-orm';
+import { readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { parseEnv } from 'node:util';
 import { computeDueAt, Priority } from '@nexo/domain';
 import { SEED_USERS } from '@nexo/seed-data';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -73,6 +78,22 @@ describe('seed da API em memória', () => {
     expect(await store.users.findByEmail(bruno.email)).toBeUndefined();
   });
 
+  it('o exemplo distribui uma senha que falha na política de composição', async () => {
+    const example = await readFile(new URL('../../../../.env.example', import.meta.url), 'utf8');
+    const password = parseEnv(example).SEED_DEMO_PASSWORD;
+    expect(password).toBeTruthy();
+    expect(StrongPasswordSchema.safeParse(password).success).toBe(false);
+  });
+
+  it('recusa o prefixo reservado mesmo em uma senha forte sem expor o valor', async () => {
+    const value = `change-me${testPassword}`;
+    const store = new InMemoryApiStore();
+    const result = seedApi(store, now, value, authFixture.passwordHasher);
+    await expect(result).rejects.toThrow(/SEED_DEMO_PASSWORD.*exemplo/);
+    await expect(result).rejects.not.toThrow(value);
+    expect(await store.users.findByEmail(bruno.email)).toBeUndefined();
+  });
+
   it('restaura o cadastro dos usuários e preserva as conversas abertas e mensagens', async () => {
     const store = new InMemoryApiStore();
     await seedApi(store, now, testPassword, authFixture.passwordHasher);
@@ -97,7 +118,7 @@ describe('seed da API com PostgreSQL', () => {
     await postgres?.stop();
   }, 120_000);
 
-  it('mantém oito usuários, duas conversas e cinco mensagens após duas execuções', async () => {
+  it('preserva os dados e revoga somente as sessões dos usuários do seed na reexecução', async () => {
     if (!postgres) {
       throw new Error('PostgreSQL não inicializado');
     }
@@ -106,9 +127,29 @@ describe('seed da API com PostgreSQL', () => {
     const unitOfWork = createDrizzleUnitOfWork(db);
     try {
       await seedApi(unitOfWork, now, testPassword, authFixture.passwordHasher);
+      const otherUser = { ...bruno, id: randomUUID(), email: 'externo@example.com' };
+      const lifetime = { createdAt: now, expiresAt: new Date(tomorrow.getTime() + 60_000) };
+      await unitOfWork.run(async ({ users, sessions }) => {
+        await users.upsertMany([otherUser]);
+        for (const user of [bruno, otherUser]) {
+          await sessions.insert({ userId: user.id, tokenHash: user.id, ...lifetime });
+        }
+      });
       await seedApi(unitOfWork, tomorrow, testPassword, authFixture.passwordHasher);
 
-      const rows = await db.select({ hash: users.passwordHash }).from(users);
+      await unitOfWork.run(async ({ sessions }) => {
+        expect(await sessions.findValid(bruno.id, tomorrow)).toBeUndefined();
+        expect(await sessions.findValid(otherUser.id, tomorrow)).toBeDefined();
+      });
+      const rows = await db
+        .select({ hash: users.passwordHash })
+        .from(users)
+        .where(
+          inArray(
+            users.id,
+            SEED_USERS.map(({ id }) => id),
+          ),
+        );
       expect(rows).toHaveLength(8);
       expect(new Set(rows.map(({ hash }) => hash)).size).toBe(8);
       expect(rows.every(({ hash }) => hash?.startsWith('$argon2id$'))).toBe(true);

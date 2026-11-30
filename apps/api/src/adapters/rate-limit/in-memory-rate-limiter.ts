@@ -19,17 +19,6 @@ export function createInMemoryRateLimiter({
   let nextCleanupAt = -Infinity;
 
   return {
-    isBlocked(key, _limit, _windowMs, now) {
-      const window = windows.get(key);
-      const timestamp = now.getTime();
-      if (window && window.expiresAt > timestamp && window.count >= window.limit) {
-        return {
-          blocked: true,
-          retryAfterSeconds: retryAfter(window.expiresAt, timestamp),
-        };
-      }
-      return { blocked: false, retryAfterSeconds: 0 };
-    },
     consume(key, limit, windowMs, now) {
       const timestamp = now.getTime();
       let window = windows.get(key);
