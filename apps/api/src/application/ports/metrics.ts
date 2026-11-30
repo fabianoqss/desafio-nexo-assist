@@ -1,5 +1,6 @@
 export type MetricName =
   | 'nexo_logins_total'
+  | 'nexo_password_verify_seconds'
   | 'nexo_messages_total'
   | 'nexo_handoffs_total'
   | 'nexo_handoff_wait_seconds'

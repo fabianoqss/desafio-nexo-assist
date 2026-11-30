@@ -17,14 +17,15 @@ import {
 import pino from 'pino';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { unavailableAgentTurnRunner } from '../../../src/adapters/agent/unavailable-agent-turn-runner.ts';
+import { systemClock } from '../../../src/adapters/clock/system-clock.ts';
 import { createInMemoryConversationEventBus } from '../../../src/adapters/events/in-memory-conversation-event-bus.ts';
 import { createApp } from '../../../src/adapters/http/app.ts';
-import { systemClock } from '../../../src/adapters/clock/system-clock.ts';
 import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import { TicketServiceUnavailableError } from '../../../src/application/ports/ticket-gateway.ts';
 import { createFakeTicketService } from '../../support/fake-ticket-service.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
+import { authFixture } from '../../support/password-fixture.ts';
 import { RecordingMetrics } from '../../support/recording-metrics.ts';
 
 const apiToken = 'token-privado-do-servico-de-chamados';
@@ -80,6 +81,7 @@ describe('gateway HTTP de chamados', () => {
     const { gateway, fake, logger, metrics } = setup();
     const store = new InMemoryApiStore();
     const app = createApp({
+      ...authFixture,
       logger,
       checkReadiness: () => Promise.resolve(true),
       env: { WEB_ORIGIN: 'http://localhost:5173', TRUST_PROXY: false, SESSION_TTL_HOURS: 12 },

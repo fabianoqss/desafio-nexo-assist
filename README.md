@@ -9,7 +9,7 @@ Work in progress. Setup instructions, architecture overview and design decisions
 Pré-requisitos: Node 26 (`.nvmrc`), pnpm 12 e Docker com Compose.
 
 1. Instale as dependências: `pnpm install`.
-2. Crie o `.env` a partir do exemplo e troque todos os valores `change-me-...` por segredos reais. Gere o token de serviço com `openssl rand -hex 32` e as senhas com `openssl rand -hex 24`:
+2. Crie o `.env` a partir do exemplo e troque todos os valores `change-me-...` por segredos reais. Gere o token de serviço com `openssl rand -hex 32` e as senhas do banco com `openssl rand -hex 24`. Para `SEED_DEMO_PASSWORD`, escolha uma senha exclusiva da demonstração com 12 a 200 caracteres, incluindo maiúscula, minúscula, número e caractere especial.
 
    ```bash
    cp .env.example .env
@@ -35,6 +35,16 @@ Pré-requisitos: Node 26 (`.nvmrc`), pnpm 12 e Docker com Compose.
 
 6. Suba o front com `pnpm --filter @nexo/web dev` e abra http://localhost:5173, a mesma origem configurada em `WEB_ORIGIN`. A API recusa requisições de qualquer outra origem.
 
+### Login de demonstração
+
+Depois do seed, envie o e-mail de um usuário de demonstração, como `ana.souza@nexo.com.br`, e o valor de `SEED_DEMO_PASSWORD` para `POST /auth/login`. O comando abaixo usa as variáveis exportadas no passo 4 e exibe apenas o status HTTP. Um login válido retorna 200 e envia o cookie de sessão. Ao migrar um banco existente, rode o seed para definir a senha das contas de demonstração. Cada nova execução atualiza a senha dessas contas.
+
+```bash
+node -e 'process.stdout.write(JSON.stringify({email: "ana.souza@nexo.com.br", password: process.env.SEED_DEMO_PASSWORD}))' |
+  curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: ${WEB_ORIGIN}" \
+    -H 'Content-Type: application/json' --data-binary @- http://localhost:4000/auth/login
+```
+
 Para desenvolver a API com recarga automática, pare o container (`docker compose --env-file .env -f infra/docker-compose.yml stop api`) e rode `pnpm --filter @nexo/api dev` com `DATABASE_URL` (o mesmo do passo 4), `TICKET_SERVICE_URL=http://127.0.0.1:4001`, `TICKET_SERVICE_API_TOKEN`, `WEB_ORIGIN` e `HOST=127.0.0.1` exportados.
 
 O script de init do Postgres só roda quando o volume é criado. Se o seu volume é anterior a uma mudança nos papéis ou bancos (por exemplo, a criação de `nexo_api_owner`), recrie-o com `pnpm infra:down -v` e `pnpm infra:up`, depois rode os seeds de novo. Isso apaga os dados locais.
@@ -47,6 +57,9 @@ As portas são publicadas só em `127.0.0.1`. Cada serviço tem seu próprio ban
 
 ## Decisões
 
+- **Argon2id para senhas.** O custo de memória dificulta tentativas em massa após um vazamento. Usamos os parâmetros mínimos recomendados pela OWASP para Argon2id, com 19 MiB de memória, duas passagens e paralelismo 1. Cada conta recebe um salt aleatório de 16 bytes. O formato PHC armazena os parâmetros, o salt e o resultado de 32 bytes. A API verifica a senha de forma assíncrona, fora da transação do banco.
+- **Política de composição.** O projeto exige de 12 a 200 caracteres, com maiúscula, minúscula, número e um caractere especial ao definir a senha. No login, senhas antigas continuam elegíveis. A NIST SP 800-63B prioriza comprimento mínimo e checagem contra senhas conhecidas ou vazadas. Essa checagem fica como evolução.
+- **Proteção contra enumeração e tentativas repetidas.** Contas ausentes ou sem senha passam por um hash fictício criado na inicialização e recebem a mesma resposta de credenciais inválidas. Cinco falhas por e-mail em uma janela fixa de 15 minutos bloqueiam novas tentativas até o fim da janela, inclusive de outros IPs. O limite adicional de dez tentativas por minuto por IP protege contra tentativas distribuídas entre contas. Alguém que conheça o e-mail de outra pessoa pode impedir seu login por até 15 minutos. CAPTCHA ou MFA são opções para evoluir essa proteção.
 - **Sessão em cookie, com hash no banco.** O login gera um token aleatório que vai para o navegador num cookie `__Host-` httpOnly e `SameSite=Lax`. O banco guarda só o hash SHA-256 do token, então um vazamento do banco não entrega sessões válidas. Logout e expiração apagam a linha.
 - **Checagem de `Origin` contra CSRF.** Toda requisição que altera estado precisa vir com `Origin` igual a `WEB_ORIGIN` e, quando tem corpo, com `Content-Type: application/json`. Somado ao `SameSite=Lax`, isso fecha CSRF sem token extra no front.
 - **Idempotência derivada do rascunho.** Confirmar um rascunho de chamado envia ao serviço de chamados uma chave de idempotência derivada do próprio rascunho. Repetir a confirmação, por clique duplo ou retry de rede, não cria um segundo chamado.

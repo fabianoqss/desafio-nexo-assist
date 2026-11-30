@@ -1,7 +1,9 @@
 import { serve } from '@hono/node-server';
 import { createLogger, describeError } from '@nexo/server-kit';
+import { randomBytes } from 'node:crypto';
 import { unavailableAgentTurnRunner } from './adapters/agent/unavailable-agent-turn-runner.ts';
 import { systemClock } from './adapters/clock/system-clock.ts';
+import { Argon2PasswordHasher } from './adapters/crypto/argon2-password-hasher.ts';
 import { createInMemoryConversationEventBus } from './adapters/events/in-memory-conversation-event-bus.ts';
 import { createApp } from './adapters/http/app.ts';
 import { noopMetrics } from './adapters/metrics/noop-metrics.ts';
@@ -29,7 +31,10 @@ async function checkReadiness(): Promise<boolean> {
 pool.on('error', (error) => {
   logger.error(describeError(error), 'Falha em uma conexão ociosa com o PostgreSQL');
 });
+const passwordHasher = new Argon2PasswordHasher();
 const app = createApp({
+  passwordHasher,
+  dummyPasswordHash: await passwordHasher.hash(randomBytes(32).toString('base64url')),
   logger,
   checkReadiness,
   env,

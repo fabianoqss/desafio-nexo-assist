@@ -4,16 +4,17 @@ import { SEED_USERS } from '@nexo/seed-data';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createInMemoryConversationEventBus } from '../../../src/adapters/events/in-memory-conversation-event-bus.ts';
+import type { Draft } from '../../../src/application/model/draft.ts';
 import { assumeConversation } from '../../../src/application/use-cases/console/assume-conversation.ts';
 import { closeConversation } from '../../../src/application/use-cases/console/close-conversation.ts';
 import { getConsoleConversation } from '../../../src/application/use-cases/console/get-console-conversation.ts';
 import { listConsoleConversations } from '../../../src/application/use-cases/console/list-console-conversations.ts';
 import { postAnalystMessage } from '../../../src/application/use-cases/console/post-analyst-message.ts';
 import { returnConversation } from '../../../src/application/use-cases/console/return-conversation.ts';
-import type { Draft } from '../../../src/application/model/draft.ts';
 import { seedApi } from '../../../src/seed/seed.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
+import { authFixture, testPassword } from '../../support/password-fixture.ts';
 import { RecordingMetrics } from '../../support/recording-metrics.ts';
 
 const [ana, bruno, carla, , , , gabriela, henrique] = SEED_USERS;
@@ -23,7 +24,7 @@ async function setup() {
   const clock = new FixedClock();
   const metrics = new RecordingMetrics();
   const eventBus = createInMemoryConversationEventBus();
-  await seedApi(unitOfWork, clock.now());
+  await seedApi(unitOfWork, clock.now(), testPassword, authFixture.passwordHasher);
   const waiting = await unitOfWork.conversations.findOpenByEmployee(bruno.id);
   const withAgent = await unitOfWork.conversations.findOpenByEmployee(carla.id);
   if (!waiting || !withAgent) {

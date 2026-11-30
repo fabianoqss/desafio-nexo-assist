@@ -1,8 +1,8 @@
-import { randomUUID } from 'node:crypto';
 import { ErrorCode, ErrorResponseSchema, PublicStatsResponseSchema } from '@nexo/contracts';
 import { ConversationStatus } from '@nexo/domain';
 import { SEED_USERS } from '@nexo/seed-data';
 import { createLogger } from '@nexo/server-kit';
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { unavailableAgentTurnRunner } from '../../../src/adapters/agent/unavailable-agent-turn-runner.ts';
 import { createInMemoryConversationEventBus } from '../../../src/adapters/events/in-memory-conversation-event-bus.ts';
@@ -13,6 +13,7 @@ import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-m
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
+import { authFixture } from '../../support/password-fixture.ts';
 import { startPostgres } from '../../support/postgres-container.ts';
 import { RecordingMetrics } from '../../support/recording-metrics.ts';
 
@@ -28,6 +29,7 @@ function setup(
   const metrics = new RecordingMetrics();
   const logger = createLogger('silent');
   const app = createApp({
+    ...authFixture,
     logger,
     checkReadiness: () => Promise.resolve(true),
     env: { WEB_ORIGIN: 'https://web.example.com', TRUST_PROXY: trustProxy, SESSION_TTL_HOURS: 12 },

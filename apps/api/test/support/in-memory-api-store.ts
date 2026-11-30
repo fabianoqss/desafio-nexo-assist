@@ -13,6 +13,7 @@ import type { ApiStore, UnitOfWork } from '../../src/application/ports/unit-of-w
 
 interface StoreState {
   users: Map<string, User>;
+  passwordHashes: Map<string, string>;
   sessions: Map<string, Session>;
   conversations: Map<string, Conversation>;
   messages: Message[];
@@ -74,6 +75,7 @@ function readDraft(draft: Draft): Draft {
 export class InMemoryApiStore implements ApiStore, UnitOfWork {
   #state: StoreState = {
     users: new Map(),
+    passwordHashes: new Map(),
     sessions: new Map(),
     conversations: new Map(),
     messages: [],
@@ -82,11 +84,18 @@ export class InMemoryApiStore implements ApiStore, UnitOfWork {
   #sequences = { draft: 400n, message: 1n };
   #pending = Promise.resolve();
 
-  constructor(users: readonly User[] = []) {
-    this.#state.users = new Map(users.map((user) => [user.id, structuredClone(user)]));
+  constructor(users: readonly (User & { passwordHash?: string })[] = []) {
+    for (const { passwordHash, ...user } of users) {
+      this.#state.users.set(user.id, structuredClone(user));
+      if (passwordHash !== undefined) this.#state.passwordHashes.set(user.id, passwordHash);
+    }
   }
 
   readonly users: ApiStore['users'] = {
+    findCredentialsByEmail: async (email) => {
+      const user = await this.users.findByEmail(email);
+      return user && { user, passwordHash: this.#state.passwordHashes.get(user.id) ?? null };
+    },
     findByEmail: (email) =>
       Promise.resolve(
         structuredClone([...this.#state.users.values()].find((user) => user.email === email)),
@@ -100,13 +109,16 @@ export class InMemoryApiStore implements ApiStore, UnitOfWork {
     upsertMany: (users) =>
       this.#enqueue(() => {
         const entries = new Map(this.#state.users);
-        for (const user of users) {
+        const hashes = new Map(this.#state.passwordHashes);
+        for (const { passwordHash, ...user } of users) {
+          if (passwordHash !== undefined) hashes.set(user.id, passwordHash);
           entries.set(user.id, structuredClone(user));
         }
         if (new Set([...entries.values()].map(({ email }) => email)).size !== entries.size) {
           throw uniqueViolation('users_email_unique');
         }
         this.#state.users = entries;
+        this.#state.passwordHashes = hashes;
       }),
   };
 

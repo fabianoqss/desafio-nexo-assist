@@ -31,6 +31,7 @@ import { seedApi } from '../../../src/seed/seed.ts';
 import { createFakeTicketService } from '../../support/fake-ticket-service.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
+import { authFixture, testPassword, usersWithPasswords } from '../../support/password-fixture.ts';
 import { startPostgres } from '../../support/postgres-container.ts';
 import { RecordingMetrics } from '../../support/recording-metrics.ts';
 
@@ -50,6 +51,7 @@ function setup(
   const logger = pino({ base: null, timestamp: false }, { write: (line) => logs.push(line) });
   const turns: AgentTurnContext[] = [];
   const app = createApp({
+    ...authFixture,
     ...store,
     logger,
     checkReadiness: () => Promise.resolve(true),
@@ -94,7 +96,7 @@ function setup(
   }
 
   async function login(email: string) {
-    const response = await post('/auth/login', undefined, { email, password: 'senha' });
+    const response = await post('/auth/login', undefined, { email, password: testPassword });
     const cookie = response.headers.get('Set-Cookie')?.split(';')[0];
     if (!cookie) {
       throw new Error('Cookie de sessão ausente');
@@ -178,7 +180,7 @@ describe('rotas do console com PostgreSQL', () => {
     await db.execute(
       sql`truncate table users, sessions, conversations, messages, ticket_drafts restart identity`,
     );
-    await seedApi(unitOfWork, baseDate);
+    await seedApi(unitOfWork, baseDate, testPassword, authFixture.passwordHasher);
   });
 
   function setupPostgres() {
@@ -246,7 +248,11 @@ describe('rotas do console com PostgreSQL', () => {
     async function list(query = '') {
       const response = await get(`/console/conversations${query}`, cookie);
       expect(response.status).toBe(200);
-      return ConsoleConversationResponseSchema.array().parse(await response.json());
+      const body = await response.text();
+      expect(body).not.toContain('passwordHash');
+      expect(body).not.toContain('$argon2id$');
+      expect(body).not.toContain(bruno.email);
+      return ConsoleConversationResponseSchema.array().parse(JSON.parse(body));
     }
 
     const cases = [
@@ -292,7 +298,7 @@ describe('rotas do console com PostgreSQL', () => {
     expect(history.filter(({ content }) => content.endsWith('assumiu a conversa.'))).toMatchObject([
       { author: MessageAuthor.SYSTEM, content: `${analyst.name} assumiu a conversa.` },
     ]);
-    expect(metrics.calls.filter(({ method }) => method === 'observe')).toEqual([
+    expect(metrics.calls.filter(({ name }) => name === 'nexo_handoff_wait_seconds')).toEqual([
       { method: 'observe', name: 'nexo_handoff_wait_seconds', value: 1_200 },
     ]);
   });
@@ -383,7 +389,7 @@ describe('rotas do console com PostgreSQL', () => {
 
 describe('rotas do console sem PostgreSQL', () => {
   function setupInMemory(pingIntervalMs?: number) {
-    const unitOfWork = new InMemoryApiStore(SEED_USERS);
+    const unitOfWork = new InMemoryApiStore(usersWithPasswords);
     return setup(
       { unitOfWork, users: unitOfWork.users, sessions: unitOfWork.sessions },
       pingIntervalMs,

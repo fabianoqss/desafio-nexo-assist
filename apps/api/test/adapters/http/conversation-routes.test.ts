@@ -18,6 +18,7 @@ import type {
 } from '../../../src/application/ports/agent-turn-runner.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
+import { authFixture, testPassword, usersWithPasswords } from '../../support/password-fixture.ts';
 import { RecordingMetrics } from '../../support/recording-metrics.ts';
 
 const [ana, bruno, , , , , gabriela] = SEED_USERS;
@@ -25,7 +26,7 @@ const origin = 'https://web.example.com';
 const missingId = 'f9f22003-706e-450d-993e-aece4f4ec228';
 
 function setup(agentTurnRunner: AgentTurnRunner = unavailableAgentTurnRunner, pingIntervalMs = 5) {
-  const unitOfWork = new InMemoryApiStore(SEED_USERS);
+  const unitOfWork = new InMemoryApiStore(usersWithPasswords);
   const clock = new FixedClock();
   const metrics = new RecordingMetrics();
   const eventBus = createInMemoryConversationEventBus();
@@ -41,6 +42,7 @@ function setup(agentTurnRunner: AgentTurnRunner = unavailableAgentTurnRunner, pi
   const logs: string[] = [];
   const logger = pino({ base: null, timestamp: false }, { write: (line) => logs.push(line) });
   const app = createApp({
+    ...authFixture,
     logger,
     checkReadiness: () => Promise.resolve(true),
     env: { WEB_ORIGIN: origin, TRUST_PROXY: false, SESSION_TTL_HOURS: 12 },
@@ -70,7 +72,7 @@ function setup(agentTurnRunner: AgentTurnRunner = unavailableAgentTurnRunner, pi
   }
 
   async function login(email: string = ana.email) {
-    const response = await post('/auth/login', { email, password: 'senha' });
+    const response = await post('/auth/login', { email, password: testPassword });
     const cookie = response.headers.get('Set-Cookie')?.split(';')[0];
     if (!cookie) {
       throw new Error('Cookie de sessão ausente');

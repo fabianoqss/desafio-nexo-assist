@@ -30,6 +30,7 @@ export const users = pgTable(
     id: uuid('id').primaryKey(),
     name: text('name').notNull(),
     email: text('email').notNull().unique(),
+    passwordHash: text('password_hash'),
     department: text('department').notNull(),
     role: text('role').$type<UserRole>().notNull(),
   },

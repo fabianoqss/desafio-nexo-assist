@@ -7,3 +7,8 @@ export interface User {
   department: string;
   role: UserRole;
 }
+
+export interface UserCredentials {
+  user: User;
+  passwordHash: string | null;
+}

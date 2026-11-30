@@ -77,6 +77,16 @@ describe('persistência da API com PostgreSQL', () => {
 
   it('seleciona usuários por e-mail e IDs', async () => {
     await unitOfWork.run(async ({ users }) => {
+      expect(await users.findCredentialsByEmail(ana.email)).toEqual({
+        user: ana,
+        passwordHash: null,
+      });
+      await users.upsertMany([{ ...ana, passwordHash: 'hash-de-teste' }]);
+      await users.upsertMany([ana]);
+      expect(await users.findCredentialsByEmail(ana.email)).toEqual({
+        user: ana,
+        passwordHash: 'hash-de-teste',
+      });
       expect(await users.findByEmail(ana.email)).toStrictEqual(ana);
       expect(await users.findById(gabriela.id)).toStrictEqual(gabriela);
       expect(await users.findByEmail('ausente@nexo.com.br')).toBeUndefined();

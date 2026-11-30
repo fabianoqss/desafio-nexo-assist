@@ -7,6 +7,7 @@ import { conversations, messages, users } from '../../src/adapters/persistence/s
 import type { UnitOfWork } from '../../src/application/ports/unit-of-work.ts';
 import { seedApi } from '../../src/seed/seed.ts';
 import { InMemoryApiStore } from '../support/in-memory-api-store.ts';
+import { authFixture, testPassword } from '../support/password-fixture.ts';
 import { startPostgres } from '../support/postgres-container.ts';
 
 const now = new Date('2026-11-23T15:00:00Z');
@@ -20,6 +21,12 @@ async function expectSeed(unitOfWork: UnitOfWork) {
     expect(seededUsers).toHaveLength(8);
     expect(seededUsers).toEqual(expect.arrayContaining([...SEED_USERS]));
 
+    const credentials = await users.findCredentialsByEmail(bruno.email);
+    expect(credentials?.user).toEqual(bruno);
+    expect(credentials?.passwordHash).toMatch(/^\$argon2id\$/);
+    expect(
+      await authFixture.passwordHasher.verify(testPassword, credentials?.passwordHash ?? ''),
+    ).toBe(true);
     const brunoConversation = await conversations.findOpenByEmployee(bruno.id);
     const carlaConversation = await conversations.findOpenByEmployee(carla.id);
     expect(brunoConversation).toMatchObject({
@@ -53,13 +60,26 @@ async function expectSeed(unitOfWork: UnitOfWork) {
 }
 
 describe('seed da API em memória', () => {
+  it.each([undefined, 'segredo'])('recusa configuração inválida antes de gravar', async (value) => {
+    const store = new InMemoryApiStore();
+    const result = seedApi(store, now, value, authFixture.passwordHasher);
+    await expect(result).rejects.toThrow('SEED_DEMO_PASSWORD');
+    if (value !== undefined) {
+      await expect(result).rejects.toThrow(
+        /PASSWORD_TOO_SHORT.*PASSWORD_MISSING_UPPERCASE.*PASSWORD_MISSING_DIGIT.*PASSWORD_MISSING_SPECIAL/,
+      );
+      await expect(result).rejects.not.toThrow(value);
+    }
+    expect(await store.users.findByEmail(bruno.email)).toBeUndefined();
+  });
+
   it('restaura o cadastro dos usuários e preserva as conversas abertas e mensagens', async () => {
     const store = new InMemoryApiStore();
-    await seedApi(store, now);
+    await seedApi(store, now, testPassword, authFixture.passwordHasher);
     const first = await store.conversations.listForConsole('ALL', '', 10);
     await store.users.upsertMany([{ ...bruno, name: 'Nome alterado' }]);
 
-    await seedApi(store, tomorrow);
+    await seedApi(store, tomorrow, testPassword, authFixture.passwordHasher);
 
     expect(await store.conversations.listForConsole('ALL', '', 10)).toStrictEqual(first);
     await expectSeed(store);
@@ -85,10 +105,13 @@ describe('seed da API com PostgreSQL', () => {
     const { db, pool } = createDatabase(postgres.url);
     const unitOfWork = createDrizzleUnitOfWork(db);
     try {
-      await seedApi(unitOfWork, now);
-      await seedApi(unitOfWork, tomorrow);
+      await seedApi(unitOfWork, now, testPassword, authFixture.passwordHasher);
+      await seedApi(unitOfWork, tomorrow, testPassword, authFixture.passwordHasher);
 
-      expect(await db.$count(users)).toBe(8);
+      const rows = await db.select({ hash: users.passwordHash }).from(users);
+      expect(rows).toHaveLength(8);
+      expect(new Set(rows.map(({ hash }) => hash)).size).toBe(8);
+      expect(rows.every(({ hash }) => hash?.startsWith('$argon2id$'))).toBe(true);
       expect(await db.$count(conversations)).toBe(2);
       expect(await db.$count(messages)).toBe(5);
       await expectSeed(unitOfWork);

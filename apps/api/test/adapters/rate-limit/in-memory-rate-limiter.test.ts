@@ -2,6 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
 
 describe('createInMemoryRateLimiter', () => {
+  it('consulta o bloqueio sem consumir nem prolongar a janela', () => {
+    const limiter = createInMemoryRateLimiter();
+    const now = new Date(0);
+    const check = (time: number) => limiter.isBlocked('account', 2, 1500, new Date(time));
+    expect(check(0)).toEqual({ blocked: false, retryAfterSeconds: 0 });
+    limiter.consume('account', 2, 1500, now);
+    expect(check(0).blocked).toBe(false);
+    limiter.consume('account', 2, 1500, now);
+    expect(check(1)).toEqual({ blocked: true, retryAfterSeconds: 2 });
+    expect(check(1500)).toEqual({ blocked: false, retryAfterSeconds: 0 });
+  });
+
   it('permite dez requisições por minuto e libera ao expirar a janela', () => {
     const limiter = createInMemoryRateLimiter();
     const start = Date.parse('2026-11-23T12:00:30Z');
