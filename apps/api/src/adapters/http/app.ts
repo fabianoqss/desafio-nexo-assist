@@ -9,12 +9,13 @@ import { jsonBody } from './middleware/json-body.ts';
 import { originCheck } from './middleware/origin-check.ts';
 import type { SessionEnv } from './middleware/session.ts';
 import { authRoutes, type AuthDependencies } from './routes/auth-routes.ts';
+import { consoleRoutes, type ConsoleDependencies } from './routes/console-routes.ts';
 import { conversationRoutes, type ConversationDependencies } from './routes/conversation-routes.ts';
 import { draftRoutes, type DraftDependencies } from './routes/draft-routes.ts';
 import { healthRoutes } from './routes/health-routes.ts';
 
 export interface AppDependencies
-  extends AuthDependencies, ConversationDependencies, DraftDependencies {
+  extends AuthDependencies, ConversationDependencies, DraftDependencies, ConsoleDependencies {
   logger: Logger;
   checkReadiness: () => Promise<boolean>;
 }
@@ -46,6 +47,7 @@ export function createApp(deps: AppDependencies): Hono {
   app.route('/auth', authRoutes(deps));
   app.route('/conversations', conversationRoutes(deps));
   app.route('/drafts', draftRoutes(deps));
+  app.route('/console', consoleRoutes(deps));
 
   return app;
 }
