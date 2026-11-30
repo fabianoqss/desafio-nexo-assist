@@ -3,6 +3,9 @@
   --color-brand: #0062c4;
   --color-brand-hover: #0052a6;
   --color-link: #0069c7;
+  --color-link-soft: #0285f712;
+  --color-accent: #0285f7;
+  --color-mark: #037af6;
   --color-ink: #1b2431;
   --color-ink-soft: #3d4656;
   --color-muted: #5b6472;
@@ -10,8 +13,14 @@
   --color-subtle: #f6f7f9;
   --color-line: #e6e8ec;
   --color-field: #1b24311f;
+  --color-card-border: #1b243117;
   --color-success: #00bd6c;
+  --color-success-soft: #00bd6c14;
+  --color-success-text: #00804a;
+  --color-analyst-surface: #e3f4ea;
   --color-warning: #f5a500;
+  --color-warning-soft: #f5a50018;
+  --color-warning-text: #946300;
   --color-danger: #ee343b;
   --color-danger-text: #c4161d;
 

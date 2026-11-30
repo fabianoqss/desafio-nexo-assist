@@ -21,4 +21,11 @@ describe('appRoutes', () => {
 
     expect(router.state.location.pathname).toBe('/login');
   });
+
+  it('renders the chat page at /chat', () => {
+    renderAt('/chat');
+
+    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.getByRole('log', { name: 'Mensagens da conversa' })).toBeInTheDocument();
+  });
 });
