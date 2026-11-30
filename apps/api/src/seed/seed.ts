@@ -13,6 +13,11 @@ export async function seedApi(
   password: string | undefined,
   passwordHasher: PasswordHasher,
 ): Promise<void> {
+  if (password?.startsWith('change-me')) {
+    throw new SeedPasswordError(
+      'SEED_DEMO_PASSWORD deve usar uma senha própria, sem o prefixo de exemplo.',
+    );
+  }
   const validated = StrongPasswordSchema.safeParse(password ?? '');
   if (!validated.success) {
     const rules = validated.error.issues.map(({ message }) => message);
@@ -27,8 +32,9 @@ export async function seedApi(
   }
   const entries = buildSeedConversations(now);
 
-  await unitOfWork.run(async ({ users, conversations, messages }) => {
+  await unitOfWork.run(async ({ users, sessions, conversations, messages }) => {
     await users.upsertMany(accounts);
+    await sessions.deleteByUserIds(accounts.map(({ id }) => id));
 
     for (const entry of entries) {
       if (await conversations.findOpenByEmployee(entry.conversation.employeeId)) {

@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { unavailableAgentTurnRunner } from '../../../src/adapters/agent/unavailable-agent-turn-runner.ts';
 import { createInMemoryConversationEventBus } from '../../../src/adapters/events/in-memory-conversation-event-bus.ts';
 import { createApp } from '../../../src/adapters/http/app.ts';
+import { createInMemoryLoginAttemptLimiter } from '../../../src/adapters/rate-limit/in-memory-login-attempt-limiter.ts';
 import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import type {
@@ -48,6 +49,7 @@ function setup(agentTurnRunner: AgentTurnRunner = unavailableAgentTurnRunner, pi
     env: { WEB_ORIGIN: origin, TRUST_PROXY: false, SESSION_TTL_HOURS: 12 },
     clock,
     metrics,
+    loginAttemptLimiter: createInMemoryLoginAttemptLimiter(),
     rateLimiter: createInMemoryRateLimiter(),
     users: unitOfWork.users,
     sessions: unitOfWork.sessions,

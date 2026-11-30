@@ -5,6 +5,7 @@ import { unavailableAgentTurnRunner } from '../../../src/adapters/agent/unavaila
 import { createInMemoryConversationEventBus } from '../../../src/adapters/events/in-memory-conversation-event-bus.ts';
 import { createApp } from '../../../src/adapters/http/app.ts';
 import { noopMetrics } from '../../../src/adapters/metrics/noop-metrics.ts';
+import { createInMemoryLoginAttemptLimiter } from '../../../src/adapters/rate-limit/in-memory-login-attempt-limiter.ts';
 import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
@@ -23,6 +24,7 @@ function createTestApp() {
     env: { WEB_ORIGIN: webOrigin, TRUST_PROXY: false, SESSION_TTL_HOURS: 12 },
     clock: new FixedClock(),
     metrics: noopMetrics,
+    loginAttemptLimiter: createInMemoryLoginAttemptLimiter(),
     rateLimiter: createInMemoryRateLimiter(),
     users: store.users,
     sessions: store.sessions,

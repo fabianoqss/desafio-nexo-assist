@@ -137,6 +137,13 @@ export class InMemoryApiStore implements ApiStore, UnitOfWork {
       this.#enqueue(() => {
         this.#state.sessions.delete(tokenHash);
       }),
+    deleteByUserIds: (ids) =>
+      this.#enqueue(() => {
+        const userIds = new Set(ids);
+        for (const [tokenHash, session] of this.#state.sessions) {
+          if (userIds.has(session.userId)) this.#state.sessions.delete(tokenHash);
+        }
+      }),
     deleteExpired: (now) =>
       this.#enqueue(() => {
         for (const [tokenHash, session] of this.#state.sessions) {

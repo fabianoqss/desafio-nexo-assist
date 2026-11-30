@@ -1,5 +1,6 @@
 import { SEED_USERS } from '@nexo/seed-data';
 import { sql } from 'drizzle-orm';
+import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createDatabase } from '../../../src/adapters/persistence/database.ts';
@@ -120,6 +121,33 @@ describe('persistência da API com PostgreSQL', () => {
       expect(await sessions.findValid(valid.tokenHash, now)).toStrictEqual(valid);
       await sessions.delete(valid.tokenHash);
       expect(await sessions.findValid(valid.tokenHash, now)).toBeUndefined();
+    });
+  });
+
+  it('a migração de senhas reais remove as sessões legadas e preserva os usuários', async () => {
+    await unitOfWork.run(async ({ sessions }) => {
+      for (const user of [ana, bruno]) {
+        await sessions.insert({
+          tokenHash: user.id,
+          userId: user.id,
+          createdAt: earlier,
+          expiresAt: later,
+        });
+      }
+    });
+    const migration = await readFile(
+      new URL(
+        '../../../src/adapters/persistence/migrations/0003_revoke_legacy_sessions.sql',
+        import.meta.url,
+      ),
+      'utf8',
+    );
+    await db.execute(sql.raw(migration));
+    await unitOfWork.run(async ({ users, sessions }) => {
+      for (const user of [ana, bruno]) {
+        expect(await sessions.findValid(user.id, now)).toBeUndefined();
+        expect(await users.findById(user.id)).toEqual(user);
+      }
     });
   });
 

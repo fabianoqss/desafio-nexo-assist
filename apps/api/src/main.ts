@@ -11,6 +11,7 @@ import { createDatabase } from './adapters/persistence/database.ts';
 import { createDrizzleSessionRepository } from './adapters/persistence/drizzle-session-repository.ts';
 import { createDrizzleUnitOfWork } from './adapters/persistence/drizzle-unit-of-work.ts';
 import { createDrizzleUserRepository } from './adapters/persistence/drizzle-user-repository.ts';
+import { createInMemoryLoginAttemptLimiter } from './adapters/rate-limit/in-memory-login-attempt-limiter.ts';
 import { createInMemoryRateLimiter } from './adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from './adapters/ticket-client/http-ticket-gateway.ts';
 import { createTicketServiceReadiness } from './adapters/ticket-client/ticket-service-readiness.ts';
@@ -40,6 +41,7 @@ const app = createApp({
   env,
   clock: systemClock,
   metrics: noopMetrics,
+  loginAttemptLimiter: createInMemoryLoginAttemptLimiter(),
   rateLimiter: createInMemoryRateLimiter(),
   users: createDrizzleUserRepository(db),
   sessions: createDrizzleSessionRepository(db),

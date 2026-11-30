@@ -1,4 +1,4 @@
-import { and, eq, gt, lte } from 'drizzle-orm';
+import { and, eq, gt, inArray, lte } from 'drizzle-orm';
 import type { SessionRepository } from '../../application/ports/session-repository.ts';
 import type { DatabaseExecutor } from './database.ts';
 import { sessions } from './schema.ts';
@@ -18,6 +18,9 @@ export function createDrizzleSessionRepository(db: DatabaseExecutor): SessionRep
     },
     async delete(tokenHash) {
       await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+    },
+    async deleteByUserIds(ids) {
+      await db.delete(sessions).where(inArray(sessions.userId, ids));
     },
     async deleteExpired(now) {
       await db.delete(sessions).where(lte(sessions.expiresAt, now));

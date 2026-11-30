@@ -7,6 +7,7 @@ import { systemClock } from '../../../src/adapters/clock/system-clock.ts';
 import { createInMemoryConversationEventBus } from '../../../src/adapters/events/in-memory-conversation-event-bus.ts';
 import { createApp } from '../../../src/adapters/http/app.ts';
 import { noopMetrics } from '../../../src/adapters/metrics/noop-metrics.ts';
+import { createInMemoryLoginAttemptLimiter } from '../../../src/adapters/rate-limit/in-memory-login-attempt-limiter.ts';
 import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
@@ -21,6 +22,7 @@ function appWithReadiness(checkReadiness: () => Promise<boolean>, logger = creat
     env: { WEB_ORIGIN: 'http://localhost:5173', TRUST_PROXY: false, SESSION_TTL_HOURS: 12 },
     clock: systemClock,
     metrics: noopMetrics,
+    loginAttemptLimiter: createInMemoryLoginAttemptLimiter(),
     rateLimiter: createInMemoryRateLimiter(),
     users: store.users,
     sessions: store.sessions,

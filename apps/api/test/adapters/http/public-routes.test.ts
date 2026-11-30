@@ -9,6 +9,7 @@ import { createInMemoryConversationEventBus } from '../../../src/adapters/events
 import { createApp, type AppDependencies } from '../../../src/adapters/http/app.ts';
 import { createDatabase } from '../../../src/adapters/persistence/database.ts';
 import { createDrizzleUnitOfWork } from '../../../src/adapters/persistence/drizzle-unit-of-work.ts';
+import { createInMemoryLoginAttemptLimiter } from '../../../src/adapters/rate-limit/in-memory-login-attempt-limiter.ts';
 import { createInMemoryRateLimiter } from '../../../src/adapters/rate-limit/in-memory-rate-limiter.ts';
 import { createHttpTicketGateway } from '../../../src/adapters/ticket-client/http-ticket-gateway.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
@@ -35,6 +36,7 @@ function setup(
     env: { WEB_ORIGIN: 'https://web.example.com', TRUST_PROXY: trustProxy, SESSION_TTL_HOURS: 12 },
     clock,
     metrics,
+    loginAttemptLimiter: createInMemoryLoginAttemptLimiter(),
     rateLimiter: createInMemoryRateLimiter(),
     users: store.users,
     sessions: store.sessions,

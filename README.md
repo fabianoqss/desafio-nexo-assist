@@ -9,7 +9,7 @@ Work in progress. Setup instructions, architecture overview and design decisions
 Pré-requisitos: Node 26 (`.nvmrc`), pnpm 12 e Docker com Compose.
 
 1. Instale as dependências: `pnpm install`.
-2. Crie o `.env` a partir do exemplo e troque todos os valores `change-me-...` por segredos reais. Gere o token de serviço com `openssl rand -hex 32` e as senhas do banco com `openssl rand -hex 24`. Para `SEED_DEMO_PASSWORD`, escolha uma senha exclusiva da demonstração com 12 a 200 caracteres, incluindo maiúscula, minúscula, número e caractere especial.
+2. Crie o `.env` a partir do exemplo e troque todos os valores que começam com `change-me` por segredos reais. Gere o token de serviço com `openssl rand -hex 32` e as senhas do banco com `openssl rand -hex 24`. Para `SEED_DEMO_PASSWORD`, escolha uma senha exclusiva da demonstração com 12 a 200 caracteres, incluindo maiúscula, minúscula, número e caractere especial. O seed recusa senhas que começam com `change-me`.
 
    ```bash
    cp .env.example .env
@@ -21,7 +21,7 @@ Pré-requisitos: Node 26 (`.nvmrc`), pnpm 12 e Docker com Compose.
    pnpm infra:up
    ```
 
-4. Popule os dados do Anexo B (datas relativas ao momento em que o comando roda; pode rodar de novo para reiniciar a demo):
+4. Popule os dados do Anexo B. O comando `. ./.env` interpreta o arquivo como código de shell. No `.env`, envolva em aspas simples os valores que contêm espaços, cifrão (`$`), crase (\`), barra invertida (`\`) ou aspas duplas (`"`), inclusive o de `SEED_DEMO_PASSWORD`. As datas da demonstração são relativas ao momento da execução.
 
    ```bash
    set -a && . ./.env && set +a
@@ -59,8 +59,8 @@ As portas são publicadas só em `127.0.0.1`. Cada serviço tem seu próprio ban
 
 - **Argon2id para senhas.** O custo de memória dificulta tentativas em massa após um vazamento. Usamos os parâmetros mínimos recomendados pela OWASP para Argon2id, com 19 MiB de memória, duas passagens e paralelismo 1. Cada conta recebe um salt aleatório de 16 bytes. O formato PHC armazena os parâmetros, o salt e o resultado de 32 bytes. A API verifica a senha de forma assíncrona, fora da transação do banco.
 - **Política de composição.** O projeto exige de 12 a 200 caracteres, com maiúscula, minúscula, número e um caractere especial ao definir a senha. No login, senhas antigas continuam elegíveis. A NIST SP 800-63B prioriza comprimento mínimo e checagem contra senhas conhecidas ou vazadas. Essa checagem fica como evolução.
-- **Proteção contra enumeração e tentativas repetidas.** Contas ausentes ou sem senha passam por um hash fictício criado na inicialização e recebem a mesma resposta de credenciais inválidas. Cinco falhas por e-mail em uma janela fixa de 15 minutos bloqueiam novas tentativas até o fim da janela, inclusive de outros IPs. O limite adicional de dez tentativas por minuto por IP protege contra tentativas distribuídas entre contas. Alguém que conheça o e-mail de outra pessoa pode impedir seu login por até 15 minutos. CAPTCHA ou MFA são opções para evoluir essa proteção.
-- **Sessão em cookie, com hash no banco.** O login gera um token aleatório que vai para o navegador num cookie `__Host-` httpOnly e `SameSite=Lax`. O banco guarda só o hash SHA-256 do token, então um vazamento do banco não entrega sessões válidas. Logout e expiração apagam a linha.
+- **Proteção contra enumeração e tentativas repetidas.** Contas ausentes ou sem senha passam por um hash fictício criado na inicialização e recebem a mesma resposta de credenciais inválidas. O login tem armazenamento próprio, separado dos limites das outras rotas. Cada e-mail normalizado tem um limite de cinco tentativas por janela fixa de 15 minutos, somando falhas e verificações em andamento, inclusive de outros IPs. Cada instância admite até 16 verificações simultâneas no total. O limite adicional de dez tentativas por minuto por IP protege contra tentativas distribuídas entre contas. Alguém que conheça o e-mail de outra pessoa pode impedir seu login por até 15 minutos. CAPTCHA ou MFA são opções para evoluir essa proteção.
+- **Sessão em cookie, com hash no banco.** O login gera um token aleatório que vai para o navegador num cookie `__Host-` httpOnly e `SameSite=Lax`. O banco guarda só o hash SHA-256 do token, então um vazamento do banco não entrega sessões válidas. Logout e expiração apagam a linha. A migração para senhas reais revoga todas as sessões existentes. Cada reexecução do seed revoga as sessões das contas de demonstração na mesma transação que atualiza suas senhas.
 - **Checagem de `Origin` contra CSRF.** Toda requisição que altera estado precisa vir com `Origin` igual a `WEB_ORIGIN` e, quando tem corpo, com `Content-Type: application/json`. Somado ao `SameSite=Lax`, isso fecha CSRF sem token extra no front.
 - **Idempotência derivada do rascunho.** Confirmar um rascunho de chamado envia ao serviço de chamados uma chave de idempotência derivada do próprio rascunho. Repetir a confirmação, por clique duplo ou retry de rede, não cria um segundo chamado.
 - **Cliente com retry e circuit breaker.** As chamadas ao serviço de chamados têm timeout, retry com backoff só em falhas transitórias e circuit breaker. Quando o legado está fora, a API responde rápido com erro tratado em vez de acumular requisições presas.

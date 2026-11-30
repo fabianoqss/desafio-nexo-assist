@@ -1,7 +1,12 @@
 import { argon2 } from 'node:crypto';
 import { promisify } from 'node:util';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Argon2PasswordHasher } from '../../../src/adapters/crypto/argon2-password-hasher.ts';
+
+vi.mock(import('node:crypto'), async (importOriginal) => {
+  const crypto = await importOriginal();
+  return { ...crypto, argon2: vi.fn(crypto.argon2) };
+});
 
 const hasher = new Argon2PasswordHasher();
 const password = 'Senha de teste 123!';
@@ -34,6 +39,9 @@ describe('Argon2PasswordHasher', () => {
       '$' +
       tag.toString('base64').replace(/=+$/, '');
     expect(await hasher.verify(password, encoded)).toBe(true);
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    const last = encoded.charAt(encoded.length - 1);
+    const nonCanonical = encoded.slice(0, -1) + alphabet.charAt(alphabet.indexOf(last) + 1);
     for (const malformed of [
       '',
       encoded.replace('argon2id', 'argon2i'),
@@ -41,13 +49,21 @@ describe('Argon2PasswordHasher', () => {
       encoded + '=',
       encoded.slice(0, -1),
       encoded.replace('8192', '999999999'),
+      encoded.replace('8192', '65537'),
+      nonCanonical,
       encoded.replace('t=3', 't=9999'),
       encoded.replace('p=2', 'p=9999'),
       encoded.replace('8192', '1'),
       encoded.replace('8192', '08192'),
       encoded.replace('AAAA$', 'AAAB$'),
     ]) {
+      vi.mocked(argon2).mockClear();
       expect(await hasher.verify(password, malformed)).toBe(false);
+      expect(argon2).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(argon2).mock.calls[0]?.slice(0, 2)).toMatchObject([
+        'argon2id',
+        { message: password, memory: 19456, passes: 2, parallelism: 1, tagLength: 32 },
+      ]);
     }
   });
 });

@@ -12,6 +12,24 @@ function encode(bytes: Buffer): string {
   return bytes.toString('base64').replace(/=+$/, '');
 }
 
+const dummy = { ...defaults, nonce: Buffer.alloc(16), expected: Buffer.alloc(tagLength) };
+
+function parseHash(encoded: string) {
+  if (typeof encoded !== 'string' || encoded.length > 100) return undefined;
+  const match = phc.exec(encoded);
+  if (!match) return undefined;
+  const [, m, t, p, salt, tag] = match;
+  if (!salt || !tag) return undefined;
+  const memory = Number(m);
+  const parallelism = Number(p);
+  if (memory < 8 * parallelism || memory > 65_536) return undefined;
+
+  const nonce = Buffer.from(salt, 'base64');
+  const expected = Buffer.from(tag, 'base64');
+  if (encode(nonce) !== salt || encode(expected) !== tag) return undefined;
+  return { memory, passes: Number(t), parallelism, nonce, expected };
+}
+
 export class Argon2PasswordHasher implements PasswordHasher {
   async hash(password: string): Promise<string> {
     const nonce = randomBytes(16);
@@ -21,28 +39,11 @@ export class Argon2PasswordHasher implements PasswordHasher {
   }
 
   async verify(password: string, encoded: string): Promise<boolean> {
-    if (typeof encoded !== 'string' || encoded.length > 100) return false;
-    const match = phc.exec(encoded);
-    if (!match) return false;
-    const [, m, t, p, salt, tag] = match;
-    if (!salt || !tag) return false;
-    const memory = Number(m);
-    const parallelism = Number(p);
-    if (memory < 8 * parallelism || memory > 65_536) return false;
-
-    const nonce = Buffer.from(salt, 'base64');
-    const expected = Buffer.from(tag, 'base64');
-    if (encode(nonce) !== salt || encode(expected) !== tag) return false;
+    const parsed = parseHash(encoded);
+    const { expected, ...parameters } = parsed ?? dummy;
     try {
-      const actual = await derive('argon2id', {
-        message: password,
-        nonce,
-        tagLength,
-        memory,
-        passes: Number(t),
-        parallelism,
-      });
-      return timingSafeEqual(actual, expected);
+      const actual = await derive('argon2id', { ...parameters, message: password, tagLength });
+      return timingSafeEqual(actual, expected) && parsed !== undefined;
     } catch {
       return false;
     }
