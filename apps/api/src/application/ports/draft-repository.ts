@@ -7,4 +7,5 @@ export interface DraftRepository {
   findByIdForUpdate(id: string): Promise<Draft | undefined>;
   update(draft: Draft): Promise<void>;
   listPending(conversationId: string): Promise<Draft[]>;
+  listPendingForUpdate(conversationId: string): Promise<Draft[]>;
 }

@@ -148,6 +148,7 @@ describe('persistência da API com PostgreSQL', () => {
       await drafts.insert(pending);
       expect(await drafts.findByIdForUpdate(pending.id)).toStrictEqual(pending);
       expect(await drafts.listPending(entry.id)).toStrictEqual([pending]);
+      expect(await drafts.listPendingForUpdate(entry.id)).toStrictEqual([pending]);
       const confirmed: Draft = {
         ...pending,
         status: 'CONFIRMED',
@@ -157,6 +158,7 @@ describe('persistência da API com PostgreSQL', () => {
       await drafts.update(confirmed);
       expect(await drafts.findById(pending.id)).toStrictEqual(confirmed);
       expect(await drafts.listPending(entry.id)).toStrictEqual([]);
+      expect(await drafts.listPendingForUpdate(entry.id)).toStrictEqual([]);
       await drafts.update(pending);
       expect(await drafts.findById(pending.id)).toStrictEqual(pending);
     });

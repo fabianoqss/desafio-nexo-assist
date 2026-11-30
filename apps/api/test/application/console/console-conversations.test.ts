@@ -1,5 +1,5 @@
 import { ConsoleConversationResponseSchema, ErrorCode } from '@nexo/contracts';
-import { ConversationStatus, MessageAuthor } from '@nexo/domain';
+import { ConversationStatus, DraftKind, DraftStatus, MessageAuthor } from '@nexo/domain';
 import { SEED_USERS } from '@nexo/seed-data';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -10,6 +10,7 @@ import { getConsoleConversation } from '../../../src/application/use-cases/conso
 import { listConsoleConversations } from '../../../src/application/use-cases/console/list-console-conversations.ts';
 import { postAnalystMessage } from '../../../src/application/use-cases/console/post-analyst-message.ts';
 import { returnConversation } from '../../../src/application/use-cases/console/return-conversation.ts';
+import type { Draft } from '../../../src/application/model/draft.ts';
 import { seedApi } from '../../../src/seed/seed.ts';
 import { FixedClock } from '../../support/fixed-clock.ts';
 import { InMemoryApiStore } from '../../support/in-memory-api-store.ts';
@@ -164,6 +165,82 @@ describe('ações do analista', () => {
     await expect(closeConversation(deps, gabriela, waiting.id)).rejects.toMatchObject({
       code: ErrorCode.CONVERSATION_STATE_CONFLICT,
     });
+  });
+
+  it('cancela os rascunhos pendentes ao fechar e publica cada um antes do status', async () => {
+    const deps = await setup();
+    const { withAgent, unitOfWork, clock, metrics, eventBus } = deps;
+    const draftFor = async (status: DraftStatus): Promise<Draft> => {
+      const draft: Draft = {
+        id: await unitOfWork.drafts.nextId(),
+        conversationId: withAgent.id,
+        status,
+        payload: { kind: DraftKind.UPDATE, ticketId: 'INC-20320', message: 'Mais detalhes.' },
+        createdAt: clock.now(),
+        ...(status === DraftStatus.CONFIRMED
+          ? { ticketId: 'INC-20320', decidedAt: clock.now() }
+          : {}),
+      };
+      await unitOfWork.drafts.insert(draft);
+      return draft;
+    };
+    const first = await draftFor(DraftStatus.PENDING);
+    const second = await draftFor(DraftStatus.PENDING);
+    const confirmed = await draftFor(DraftStatus.CONFIRMED);
+    const events: string[] = [];
+    eventBus.subscribe({ conversationId: withAgent.id }, (event) => {
+      events.push(
+        event.type === 'draft' ? `draft:${event.draft.id}:${event.draft.status}` : event.type,
+      );
+    });
+
+    await closeConversation(deps, gabriela, withAgent.id);
+
+    expect(await unitOfWork.drafts.findById(first.id)).toStrictEqual({
+      ...first,
+      status: DraftStatus.CANCELLED,
+      decidedAt: clock.now(),
+    });
+    expect(await unitOfWork.drafts.findById(second.id)).toMatchObject({
+      status: DraftStatus.CANCELLED,
+    });
+    expect(await unitOfWork.drafts.findById(confirmed.id)).toStrictEqual(confirmed);
+    expect(events).toEqual([
+      `draft:${first.id}:CANCELLED`,
+      `draft:${second.id}:CANCELLED`,
+      'status',
+    ]);
+    expect(metrics.calls.filter(({ name }) => name === 'nexo_drafts_total')).toEqual([
+      {
+        method: 'increment',
+        name: 'nexo_drafts_total',
+        labels: { kind: DraftKind.UPDATE, outcome: 'cancelled_on_close' },
+      },
+      {
+        method: 'increment',
+        name: 'nexo_drafts_total',
+        labels: { kind: DraftKind.UPDATE, outcome: 'cancelled_on_close' },
+      },
+    ]);
+  });
+
+  it('mantém os rascunhos pendentes quando o fechamento é recusado', async () => {
+    const deps = await setup();
+    const { waiting, unitOfWork, clock } = deps;
+    const draft: Draft = {
+      id: await unitOfWork.drafts.nextId(),
+      conversationId: waiting.id,
+      status: DraftStatus.PENDING,
+      payload: { kind: DraftKind.UPDATE, ticketId: 'INC-20320', message: 'Mais detalhes.' },
+      createdAt: clock.now(),
+    };
+    await unitOfWork.drafts.insert(draft);
+    await assumeConversation(deps, gabriela, waiting.id);
+
+    await expect(closeConversation(deps, henrique, waiting.id)).rejects.toMatchObject({
+      code: ErrorCode.CONVERSATION_STATE_CONFLICT,
+    });
+    expect(await unitOfWork.drafts.findById(draft.id)).toStrictEqual(draft);
   });
 
   it('fecha uma conversa com o assistente e mantém a data da última mensagem', async () => {

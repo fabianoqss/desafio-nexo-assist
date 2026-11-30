@@ -241,6 +241,7 @@ export class InMemoryApiStore implements ApiStore, UnitOfWork {
           );
         return entries.map(readDraft);
       }),
+    listPendingForUpdate: (conversationId) => this.drafts.listPending(conversationId),
   };
 
   run<T>(work: (store: ApiStore) => Promise<T>): Promise<T> {
