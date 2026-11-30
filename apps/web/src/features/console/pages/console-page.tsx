@@ -4,10 +4,10 @@ import type {
   TicketResponse,
   UserResponse,
 } from '@nexo/contracts';
-import { Headset, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import type { MessagePresentationMeta } from '../../../shared/chat/message-types.ts';
-import { AppShell, type AppNavItem } from '../../../shared/layout/app-shell.tsx';
+import { buildAppNavItems } from '../../../shared/layout/app-nav.ts';
+import { AppShell } from '../../../shared/layout/app-shell.tsx';
 import { ConsoleConversationHeader } from '../components/console-conversation-header.tsx';
 import { ConsoleHandoffBanner } from '../components/console-handoff-banner.tsx';
 import { ConsoleMessageList } from '../components/console-message-list.tsx';
@@ -48,22 +48,6 @@ export interface ConsolePageProps {
 }
 
 const noop = () => undefined;
-
-const NAV_ITEMS: readonly AppNavItem[] = [
-  {
-    id: 'console',
-    label: 'Console',
-    icon: Headset,
-    to: '/console',
-    active: true,
-  },
-  {
-    id: 'profile',
-    label: 'Meu perfil',
-    icon: UserRound,
-    onSelect: noop,
-  },
-];
 
 export function ConsolePage({
   analyst = fixtureConsoleAnalyst,
@@ -139,7 +123,7 @@ export function ConsolePage({
   return (
     <AppShell
       user={analyst}
-      navItems={NAV_ITEMS}
+      navItems={buildAppNavItems(analyst.role, 'console')}
       breadcrumbRoot="Service desk de TI"
       breadcrumbCurrent="Console"
       onLogout={onLogout}
